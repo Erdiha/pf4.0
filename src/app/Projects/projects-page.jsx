@@ -23,6 +23,8 @@ function Projects({
   }, [cubeFace])
 
   const projectLinks = [
+    'https://nelaride.com/',
+    'https://thehandyhack.com/',
     'https://www.whiskerswhistle.com/',
     'https://gand-c.vercel.app/home',
     'https://www.youtube.com/watch?v=U_5BrEn1fzg',
@@ -33,6 +35,8 @@ function Projects({
     'https://main.d2en2iuoalsx7.amplifyapp.com/',
   ]
   const projectsCode = [
+    '',
+    '',
     '',
     'https://github.com/Erdiha/GlazedANDConfused',
     'https://github.com/Erdiha/LetterBee',
@@ -45,6 +49,18 @@ function Projects({
   const testimonials = useMemo(
     () =>
       [
+        {
+          description:
+            'A community-owned rideshare platform for Northeast LA, built while leading 17 interns over 1.5 years (5–6 active at a time) at HaciGroup — driver matching, real-time GPS tracking, driver verification, and in-app support. Currently in pilot development.',
+          name: 'NELA Ride',
+          src: '/bg-image.jpg', // TODO: replace with NELA Ride screenshot
+        },
+        {
+          description:
+            'A neighborhood helper marketplace by HaciGroup with helper profiles, job posting, messaging, neighbor reviews, and secure Stripe payments.',
+          name: 'The HandyHack',
+          src: '/bg-image.jpg', // TODO: replace with HandyHack screenshot
+        },
         {
           description:
             'An animal advocacy platform enabling users to report abuse cases, helping protect animals through community-driven action and awareness.',
