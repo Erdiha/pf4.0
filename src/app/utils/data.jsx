@@ -38,7 +38,7 @@ export const experienceObject = [
     company: 'GraphAcademy Incorporation',
     type: 'Full Time',
     icon: '/freelancer.png',
-    duration: { start: 'May 2024', end: 'Present' },
+    duration: { start: 'May 2024', end: 'December 2025' },
     details: [
       "Designed and developed the company's main web presence with React and Next.js, owning UI/UX logic, page transitions, and animations.",
       "Built the official website for the company's mobile app, with scroll-based animations and responsive components.",
@@ -51,7 +51,7 @@ export const experienceObject = [
     company: 'Integrated Behavioral Health Research Institute',
     type: 'Freelance',
     icon: '/freelancer.png',
-    duration: { start: 'October 2023', end: 'Present' },
+    duration: { start: 'October 2023', end: 'July 2024' },
     details: [
       'Use Python and Pandas for data cleaning, handling incomplete data, and analysis.',
       'Apply DataFrame manipulation, merging, and time-series analysis to build tailored software solutions.',

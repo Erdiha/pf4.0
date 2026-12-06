@@ -237,7 +237,7 @@ export const EXPERIENCE = [
     role: 'Software Engineer',
     company: 'GraphAcademy Incorporation',
     location: 'Web & Mobile',
-    period: 'May 2024 – Present',
+    period: 'May 2024 – December 2025',
     tag: 'React · Next.js · Flutter',
     url: '',
     summary:
@@ -255,7 +255,7 @@ export const EXPERIENCE = [
     role: 'Data Management Consultant',
     company: 'Integrated Behavioral Health Research Institute',
     location: 'Python & Data',
-    period: 'October 2023 – Present',
+    period: 'October 2023 – July 2024',
     tag: 'Python · Pandas',
     url: '',
     summary:

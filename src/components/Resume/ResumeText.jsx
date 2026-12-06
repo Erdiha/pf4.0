@@ -17,7 +17,7 @@ const experience = [
   },
   {
     title: 'Software Engineer',
-    meta: 'GraphAcademy Incorporation | May 2024 – Present',
+    meta: 'GraphAcademy Incorporation | May 2024 – December 2025',
     bullets: [
       "Designed and developed the company's main web presence with React and Next.js, owning UI/UX logic, page transitions, and animations.",
       "Built the official website for the company's mobile app, with scroll-based animations and responsive components.",
@@ -27,7 +27,7 @@ const experience = [
   },
   {
     title: 'Data Management Consultant',
-    meta: 'Integrated Behavioral Health Research Institute | October 2023 – Present',
+    meta: 'Integrated Behavioral Health Research Institute | October 2023 – July 2024',
     bullets: [
       'Use Python and Pandas for data cleaning, handling incomplete data, and analysis.',
       'Apply DataFrame manipulation, merging, and time-series analysis to build tailored software solutions.',
