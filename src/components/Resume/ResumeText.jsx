@@ -8,7 +8,7 @@ const experience = [
     title: 'Founder & Lead Software Engineer',
     meta: 'HaciGroup (Nonprofit) — Los Angeles, CA | 2025 – Present',
     link: 'https://hacigroup.org',
-    bullets: [f
+    bullets: [
       'Founded HaciGroup, a nonprofit building practical, community-owned technology for local access in Northeast Los Angeles, and lead its product and engineering work.',
       'NELA Ride (nelaride.com & admin.nelaride.com) — Led 17 interns over 1.5 years (5–6 active at a time) to build a community-owned rideshare platform for Northeast LA (iOS/Android Rider & Driver apps, web app, 15-module operations portal, and real-time ride-matching & GPS tracking backend) with driver verification, arrival geofencing, and in-app support. Built and in pilot development; not yet accepting ride bookings.',
       'The HandyHack (www.thehandyhack.com) — Created a neighborhood helper marketplace with helper profiles, job posting, real-time messaging, neighbor reviews, and secure Stripe payments.',
