@@ -13,7 +13,7 @@ export const PROFILE = {
   github: 'https://github.com/Erdiha',
   linkedin: 'https://www.linkedin.com/in/erdi-haciogullari-919246222/',
   hacigroup: 'https://hacigroup.org',
-  resumeUrl: '/resume.pdf',
+  resumeUrl: '/resume.pdf?v=20261207',
   languages: ['English', 'Turkish', 'Kurdish'],
 }
 
@@ -123,7 +123,7 @@ export const PROJECTS = [
       'Built ride request and driver matching, real-time GPS tracking, driver verification, and in-app support.',
       'Currently built and in pilot development (not yet accepting live ride bookings).',
     ],
-    stack: ['Next.js', 'TypeScript', 'React', 'Firebase', 'Tailwind CSS'],
+    stack: ['Turborepo', 'React Native', 'Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Socket.IO'],
     liveUrl: 'https://nelaride.com/',
     repoUrl: '',
     previewType: 'nelaride',
@@ -145,7 +145,7 @@ export const PROJECTS = [
       'Integrated secure Stripe payments for neighborhood jobs.',
       'Shipped live on the web under HaciGroup.',
     ],
-    stack: ['Next.js', 'TypeScript', 'React', 'Stripe', 'NoSQL', 'Tailwind CSS'],
+    stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'Drizzle ORM', 'Socket.IO', 'Stripe'],
     liveUrl: 'https://www.thehandyhack.com',
     repoUrl: '',
     previewType: 'handyhack',
@@ -187,7 +187,7 @@ export const PROJECTS = [
       'Links California public-spending records directly to their primary sources.',
       'Part of HaciGroup’s public-access web tools.',
     ],
-    stack: ['Next.js', 'TypeScript', 'Python', 'Pandas'],
+    stack: ['Next.js', 'TypeScript', 'React', 'Firestore'],
     liveUrl: 'https://hacigroup.org/',
     repoUrl: '',
     previewType: 'civic',
@@ -228,9 +228,9 @@ export const EXPERIENCE = [
     bullets: [
       `NELA Ride (nelaride.com & ${OPS_HOST}) — Owned end-to-end product management and led 17 interns over 1.5 years (5–6 active at a time) to build a community-owned rideshare platform (iOS/Android Rider & Driver apps, web app, 15-module operations portal, and real-time ride-matching & GPS backend). Built and in pilot development; not yet accepting ride bookings.`,
       'The HandyHack (www.thehandyhack.com) — Created a neighborhood helper marketplace with helper profiles, job posting, messaging, neighbor reviews, and secure Stripe payments.',
-      'Built additional HaciGroup tools, including Whenly (8 local browser tools) and a source-linked California public-spending transparency tool.',
+      'Built additional HaciGroup tools, including Whenly (8 free privacy-first browser tools at whenly.org) and a source-linked California public-spending transparency tool.',
     ],
-    skills: ['Next.js', 'TypeScript', 'React', 'Firebase', 'Stripe', 'Team Leadership'],
+    skills: ['Next.js', 'React Native', 'TypeScript', 'PostgreSQL', 'Prisma', 'Socket.IO', 'Stripe', 'Team Leadership'],
   },
   {
     id: 'graphacademy',
@@ -241,14 +241,14 @@ export const EXPERIENCE = [
     tag: 'React · Next.js · Flutter',
     url: '',
     summary:
-      'Designing and developing web applications, animations, voice transcription features, and cross-platform Flutter work.',
+      'Designed and developed web applications, animations, voice transcription prototypes, and cross-platform Flutter features.',
     bullets: [
       'Designed and developed the company’s main web presence with React and Next.js, owning UI/UX logic, page transitions, and animations.',
       'Built the official website for the company’s mobile app, with scroll-based animations and responsive components.',
-      'Developed voice recording features with integrated animations, prototyped voice transcription workflows, and integrated external APIs including background removal (remove.bg).',
+      'Developed voice recording features with integrated animations, prototyped AI-driven enhancements for voice transcription and interaction, and integrated AI APIs including background removal (remove.bg).',
       'Contributed cross-platform work in Flutter and Dart, collaborating across mobile and web teams to ship scalable, performant applications.',
     ],
-    skills: ['React', 'Next.js', 'Flutter', 'Dart', 'REST APIs', 'Animations'],
+    skills: ['React', 'Next.js', 'Flutter', 'Dart', 'AI APIs', 'Animations'],
   },
   {
     id: 'ibhri',
@@ -259,10 +259,10 @@ export const EXPERIENCE = [
     tag: 'Python · Pandas',
     url: '',
     summary:
-      'Using Python and Pandas for data cleaning, incomplete data handling, and time-series analysis.',
+      'Used Python and Pandas for data cleaning, incomplete data handling, and time-series analysis.',
     bullets: [
-      'Use Python and Pandas for data cleaning, handling incomplete data, and analysis.',
-      'Apply DataFrame manipulation, merging, and time-series analysis to build tailored software solutions.',
+      'Used Python and Pandas for data cleaning, handling incomplete data, and analysis.',
+      'Applied DataFrame manipulation, merging, and time-series analysis to build tailored software solutions.',
     ],
     skills: ['Python', 'Pandas', 'Data Analysis', 'Time-Series'],
   },
@@ -278,10 +278,25 @@ export const EXPERIENCE = [
       'Led multiple front-end projects in an Agile environment, overseeing developers and interns for quality and timely delivery.',
     bullets: [
       'Led multiple front-end projects in an Agile environment, overseeing developers and interns for quality and timely delivery.',
-      'Handled end-to-end development (coding, testing, and debugging) to optimize user experience and performance.',
+      'Handled end-to-end development — coding, testing, and debugging — to optimize user experience and performance.',
       'Spearheaded team coordination and project planning, implementing best practices for quality and communication.',
     ],
     skills: ['React', 'JavaScript', 'Agile', 'Mentoring', 'Testing'],
+  },
+  {
+    id: 'glazed',
+    role: 'Freelance Full-Stack Web Developer',
+    company: 'Glazed & Confused Mini Donuts Food Truck Company',
+    location: 'Freelance',
+    period: 'July 2023 – November 2023',
+    tag: 'Full-Stack Web',
+    url: '',
+    summary:
+      'Designed and developed a full-stack website to enhance online presence and customer engagement.',
+    bullets: [
+      'Designed and developed a full-stack website, enhancing the company’s online presence and customer engagement, managing both front-end and back-end development.',
+    ],
+    skills: ['React', 'Next.js', 'Full-Stack', 'UI/UX'],
   },
 ]
 

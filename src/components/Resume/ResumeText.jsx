@@ -10,9 +10,9 @@ const experience = [
     link: 'https://hacigroup.org',
     bullets: [
       'Founded HaciGroup, a nonprofit building practical, community-owned technology for local access in Northeast Los Angeles, and lead its product and engineering work.',
-      'NELA Ride (nelaride.com) — Led 17 interns over 1.5 years (5–6 active at a time) to build a fully functional, community-owned rideshare platform for Northeast LA, with ride request and driver matching, real-time GPS tracking, driver verification, and in-app support. Built and in pilot development; not yet accepting ride bookings.',
-      'The HandyHack (thehandyhack.com) — Created a neighborhood helper marketplace with helper profiles, job posting, messaging, neighbor reviews, and secure Stripe payments.',
-      'Built additional HaciGroup tools, including a source-linked California public-spending transparency tool.',
+      'NELA Ride (nelaride.com & admin.nelaride.com) — Led 17 interns over 1.5 years (5–6 active at a time) to build a community-owned rideshare platform for Northeast LA (iOS/Android Rider & Driver apps, web app, 15-module operations portal, and real-time ride-matching & GPS tracking backend) with driver verification, arrival geofencing, and in-app support. Built and in pilot development; not yet accepting ride bookings.',
+      'The HandyHack (www.thehandyhack.com) — Created a neighborhood helper marketplace with helper profiles, job posting, real-time messaging, neighbor reviews, and secure Stripe payments.',
+      'Built additional HaciGroup tools, including Whenly (8 free privacy-first browser tools at whenly.org) and a source-linked California public-spending transparency tool.',
     ],
   },
   {
@@ -29,8 +29,8 @@ const experience = [
     title: 'Data Management Consultant',
     meta: 'Integrated Behavioral Health Research Institute | October 2023 – July 2024',
     bullets: [
-      'Use Python and Pandas for data cleaning, handling incomplete data, and analysis.',
-      'Apply DataFrame manipulation, merging, and time-series analysis to build tailored software solutions.',
+      'Used Python and Pandas for data cleaning, handling incomplete data, and analysis.',
+      'Applied DataFrame manipulation, merging, and time-series analysis to build tailored software solutions.',
     ],
   },
   {
@@ -44,7 +44,7 @@ const experience = [
   },
   {
     title: 'Freelance Full-Stack Web Developer',
-    meta: 'Glazed & Confused Mini Donuts Food Truck Company | July 2023 – Present',
+    meta: 'Glazed & Confused Mini Donuts Food Truck Company | July 2023 – November 2023',
     bullets: [
       "Designed and developed a full-stack website, enhancing the company's online presence and customer engagement, managing both front-end and back-end development.",
     ],
@@ -63,11 +63,11 @@ const skills = [
   ],
   [
     'Back-End & Data',
-    'Node.js, SQL, NoSQL, Firebase, Pandas, data analysis, machine learning fundamentals',
+    'Node.js, PostgreSQL, Prisma, Drizzle ORM, Redis, Socket.IO, SQL, NoSQL, Firebase, Pandas, data analysis, machine learning fundamentals',
   ],
   [
     'Tools & Practice',
-    'Git, Agile delivery, UI/UX implementation, responsive design, animation, team leadership and mentoring',
+    'Turborepo, Git, Agile delivery, UI/UX implementation, responsive design, animation, end-to-end product management, team leadership and mentoring',
   ],
   [
     'Spoken Languages',
@@ -87,19 +87,19 @@ const projects = [
     desc: 'Neighborhood helper marketplace with profiles, job posting, messaging, reviews, and Stripe payments.',
   },
   {
-    name: 'LetterBee (2023)',
-    href: 'https://www.youtube.com/watch?v=U_5BrEn1fzg',
-    desc: 'Wordle-inspired immersive word-guessing game for Android. TypeScript, React Native, Expo.',
+    name: 'Whenly (2025 – Present)',
+    href: 'https://whenly.org',
+    desc: '8 free, privacy-first browser tools (Group Scheduling, Decision Board, PDF Editor, Packet Builder, Image Editor, FFmpeg WASM File Converter, Stickly Print Studio, and Share the Cost) running locally on-device with Next.js, React, and TypeScript.',
   },
   {
-    name: 'LIFTBudz (2023)',
-    href: 'https://lift-budz.vercel.app/',
-    desc: 'Social fitness web app connecting fitness enthusiasts to reach their goals. TypeScript, React, Redux, Firebase, Tailwind, Next.js.',
+    name: 'Atrium · Whole Home Hub (2026)',
+    href: 'https://erdiha.com/#builds',
+    desc: 'Zero-cloud local smart-home and solar telemetry dashboard with LAN/mDNS/UPnP/CoreBluetooth discovery and Home Assistant integration. Node.js, Swift.',
   },
   {
-    name: 'Thoodies (2023)',
-    href: 'https://thoodies.com/',
-    desc: 'Recipe website and search engine focused on a simple, efficient user experience. TypeScript, React, Firebase, Tailwind, Next.js.',
+    name: 'California Public-Spending Explorer (2025 – Present)',
+    href: 'https://hacigroup.org/transparency',
+    desc: 'Source-linked California public-spending explorer with virtualized datasets and in-browser search. Next.js, TypeScript, Firestore.',
   },
 ]
 

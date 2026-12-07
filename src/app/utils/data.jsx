@@ -1,21 +1,21 @@
 export const workHistory = [
   {
+    title: 'Founder & Lead Software Engineer',
+    company: 'HaciGroup (Nonprofit)',
+    duration: '2025 – Present',
+    details: 'Community-owned rideshare, neighborhood marketplace, and privacy-first browser tools.',
+  },
+  {
     title: 'Software Engineer',
-    company: 'Tech Corp',
-    duration: '2022 - Present',
-    details: 'Details about Tech Corp',
+    company: 'GraphAcademy Incorporation',
+    duration: 'May 2024 – December 2025',
+    details: 'React, Next.js, animations, voice transcription prototypes, and cross-platform Flutter.',
   },
   {
-    title: 'Frontend Developer',
-    company: 'Web Solutions',
-    duration: '2020 - 2022',
-    details: 'Details about Web Solutions',
-  },
-  {
-    title: 'Intern Developer',
-    company: 'Startup X',
-    duration: '2019 - 2020',
-    details: 'Details about Startup X',
+    title: 'Data Management Consultant',
+    company: 'Integrated Behavioral Health Research Institute',
+    duration: 'October 2023 – July 2024',
+    details: 'Python and Pandas data cleaning and time-series analysis.',
   },
 ]
 
@@ -53,8 +53,8 @@ export const experienceObject = [
     icon: '/freelancer.png',
     duration: { start: 'October 2023', end: 'July 2024' },
     details: [
-      'Use Python and Pandas for data cleaning, handling incomplete data, and analysis.',
-      'Apply DataFrame manipulation, merging, and time-series analysis to build tailored software solutions.',
+      'Used Python and Pandas for data cleaning, handling incomplete data, and analysis.',
+      'Applied DataFrame manipulation, merging, and time-series analysis to build tailored software solutions.',
     ],
   },
   {
@@ -70,11 +70,11 @@ export const experienceObject = [
     ],
   },
   {
-    title: 'Full-Stack Web Developer',
+    title: 'Freelance Full-Stack Web Developer',
     company: 'Glazed & Confused Mini Donuts Food Truck Company',
     type: 'Freelance',
     icon: '/freelancer.png',
-    duration: { start: 'July 2023', end: 'Present' },
+    duration: { start: 'July 2023', end: 'November 2023' },
     details: [
       "Designed and developed a full-stack website, enhancing the company's online presence and customer engagement, managing both front-end and back-end development.",
     ],

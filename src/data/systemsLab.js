@@ -63,7 +63,7 @@ const ENRICHED_META = {
       'Agency, vendor, and methodology views linking California public-spending figures to primary source documents.',
       'Uses react-window virtualization for smooth browsing of large public datasets.',
     ],
-    stack: ['Next.js 16', 'React 19', 'Firestore', 'react-window', 'WebLLM'],
+    stack: ['Next.js 16', 'React 19', 'TypeScript', 'Firestore', 'react-window'],
     liveUrl: 'https://hacigroup.org' + '/transparency',
     image: '/projects/ca-spending.png',
   },
