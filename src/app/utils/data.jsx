@@ -9,7 +9,7 @@ export const workHistory = [
     title: 'Software Engineer',
     company: 'GraphAcademy Incorporation',
     duration: 'May 2024 – December 2025',
-    details: 'React, Next.js, animations, voice transcription prototypes, and cross-platform Flutter.',
+    details: 'React, Next.js, animations, AI voice prototypes, and cross-platform Flutter.',
   },
   {
     title: 'Data Management Consultant',
@@ -42,7 +42,7 @@ export const experienceObject = [
     details: [
       "Designed and developed the company's main web presence with React and Next.js, owning UI/UX logic, page transitions, and animations.",
       "Built the official website for the company's mobile app, with scroll-based animations and responsive components.",
-      'Developed voice recording features with integrated animations and prototyped AI-driven enhancements for voice transcription and interaction; integrated AI APIs including background removal (remove.bg).',
+      'Developed voice recording features with integrated animations and prototyped AI-driven voice transcription and interaction features.',
       'Contributed cross-platform work in Flutter and Dart, collaborating across mobile and web teams to ship scalable, performant applications.',
     ],
   },

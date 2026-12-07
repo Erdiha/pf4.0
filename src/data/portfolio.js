@@ -73,7 +73,7 @@ export const AI_WORKFLOW_STAGES = [
     summary:
       'Break down product requirements into clear user flows, build interactive prototypes quickly, and validate ideas early before committing to heavy infrastructure.',
     realProof:
-      'Built voice recording and transcription prototypes at GraphAcademy and integrated third-party APIs including remove.bg for automated background removal.',
+      'Built voice recording and transcription prototypes at GraphAcademy and integrated third-party AI APIs.',
   },
   {
     step: '02',
@@ -241,11 +241,11 @@ export const EXPERIENCE = [
     tag: 'React · Next.js · Flutter',
     url: '',
     summary:
-      'Designed and developed web applications, animations, voice transcription prototypes, and cross-platform Flutter features.',
+      'Designed and developed web applications, animations, AI voice prototypes, and cross-platform Flutter features.',
     bullets: [
       'Designed and developed the company’s main web presence with React and Next.js, owning UI/UX logic, page transitions, and animations.',
       'Built the official website for the company’s mobile app, with scroll-based animations and responsive components.',
-      'Developed voice recording features with integrated animations, prototyped AI-driven enhancements for voice transcription and interaction, and integrated AI APIs including background removal (remove.bg).',
+      'Developed voice recording features with integrated animations and prototyped AI-driven voice transcription and interaction features.',
       'Contributed cross-platform work in Flutter and Dart, collaborating across mobile and web teams to ship scalable, performant applications.',
     ],
     skills: ['React', 'Next.js', 'Flutter', 'Dart', 'AI APIs', 'Animations'],
@@ -310,7 +310,6 @@ export const SKILL_GROUPS = [
       'FFmpeg WASM',
       'PDF.js',
       'Voice Transcription',
-      'remove.bg API',
       'Cloudinary',
     ],
   },

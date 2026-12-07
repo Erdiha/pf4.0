@@ -8,7 +8,7 @@ const experience = [
     title: 'Founder & Lead Software Engineer',
     meta: 'HaciGroup (Nonprofit) — Los Angeles, CA | 2025 – Present',
     link: 'https://hacigroup.org',
-    bullets: [
+    bullets: [f
       'Founded HaciGroup, a nonprofit building practical, community-owned technology for local access in Northeast Los Angeles, and lead its product and engineering work.',
       'NELA Ride (nelaride.com & admin.nelaride.com) — Led 17 interns over 1.5 years (5–6 active at a time) to build a community-owned rideshare platform for Northeast LA (iOS/Android Rider & Driver apps, web app, 15-module operations portal, and real-time ride-matching & GPS tracking backend) with driver verification, arrival geofencing, and in-app support. Built and in pilot development; not yet accepting ride bookings.',
       'The HandyHack (www.thehandyhack.com) — Created a neighborhood helper marketplace with helper profiles, job posting, real-time messaging, neighbor reviews, and secure Stripe payments.',
@@ -21,7 +21,7 @@ const experience = [
     bullets: [
       "Designed and developed the company's main web presence with React and Next.js, owning UI/UX logic, page transitions, and animations.",
       "Built the official website for the company's mobile app, with scroll-based animations and responsive components.",
-      'Developed voice recording features with integrated animations and prototyped AI-driven enhancements for voice transcription and interaction; integrated AI APIs including background removal (remove.bg).',
+      'Developed voice recording features with integrated animations and prototyped AI-driven voice transcription and interaction features.',
       'Contributed cross-platform work in Flutter and Dart, collaborating across mobile and web teams to ship scalable, performant applications.',
     ],
   },
@@ -54,7 +54,7 @@ const experience = [
 const skills = [
   [
     'AI-Assisted Development',
-    'AI-assisted coding and rapid prototyping, AI feature integration (voice transcription exploration, background-removal APIs such as remove.bg), iterative product building with AI tools — Gemini, ChatGPT Codex, and Claude Code',
+    'AI-assisted coding and rapid prototyping, LLM and AI API integration, and AI-native product workflows with Claude Code, ChatGPT Codex, and Gemini',
   ],
   ['Languages', 'JavaScript (TypeScript), Python, C#/C++, Dart'],
   [
