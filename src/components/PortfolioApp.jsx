@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
 import {
   IconArrowUpRight,
@@ -26,13 +26,11 @@ import {
   PROFILE,
   HIRING_LENSES,
   AI_WORKFLOW_STAGES as WORKFLOW_STAGES,
-  PROJECTS as BASE_PROJECTS,
   EXPERIENCE,
   SKILL_GROUPS,
   EDUCATION,
 } from '../data/portfolio'
-import { WHENLY_TOOLS } from '../data/whenlyTools'
-import { SYSTEMS_AND_FLAGSHIP_PROJECTS } from '../data/systemsLab'
+import { FEATURED_PROJECTS, COMMUNITY_PROJECTS } from '../data/systemsLab'
 import CommandPalette from './CommandPalette'
 import ProjectDrawer from './ProjectDrawer'
 import ProjectPreviewGraphic from './ProjectPreviewGraphic'
@@ -41,18 +39,13 @@ import InteractiveGridCanvas from './InteractiveGridCanvas'
 import CrumbleEasterEgg from './CrumbleEasterEgg'
 import MascotCameo from './MascotCameo'
 
-const CLIENT_PROJECTS = BASE_PROJECTS.filter((p) => p.previewType === 'image').map((p) => ({
-  ...p,
-  category: 'Client & Apps',
-}))
-const PROJECTS = [...SYSTEMS_AND_FLAGSHIP_PROJECTS, ...CLIENT_PROJECTS]
-const CATEGORIES = ['All', 'HaciGroup', 'Systems & Desktop', 'Client & Apps']
+const PROJECTS = FEATURED_PROJECTS
 
 const BOARD_MESSAGES = [
   'OPEN TO LA ROLES',
   'UCLA CS · FULL-STACK',
   'SHIPPING LIVE IN LA',
-  '8 LIVE WHENLY TOOLS',
+  'REAL-TIME · MOBILE · WEB',
 ]
 
 const HERO_LENS = HIRING_LENSES.recruiter
@@ -76,8 +69,6 @@ export default function PortfolioApp() {
   const [showMotionTip, setShowMotionTip] = useState(false)
   const [workflowIdx, setWorkflowIdx] = useState(0)
   const [activeSection, setActiveSection] = useState('top')
-  const [activeCategory, setActiveCategory] = useState('All')
-  const [showAllProjects, setShowAllProjects] = useState(false)
   const [expandedRoles, setExpandedRoles] = useState({ hacigroup: true })
   const [selectedProject, setSelectedProject] = useState(null)
   const [cmdOpen, setCmdOpen] = useState(false)
@@ -357,18 +348,7 @@ export default function PortfolioApp() {
   const lens = HERO_LENS
   const stage = WORKFLOW_STAGES[workflowIdx]
 
-  const filteredProjects = useMemo(() => {
-    return PROJECTS.filter((p) => activeCategory === 'All' || p.category === activeCategory)
-  }, [activeCategory])
-
-  const visibleProjects = useMemo(() => {
-    if (activeCategory !== 'All' || showAllProjects) {
-      return filteredProjects
-    }
-    return filteredProjects.slice(0, 5)
-  }, [filteredProjects, activeCategory, showAllProjects])
-
-  const hiddenCount = filteredProjects.length - visibleProjects.length
+  const visibleProjects = PROJECTS
   const hasSpotlight = visibleProjects.length > 1 && visibleProjects[0]?.id === 'nela-ride'
   const spotlightProject = hasSpotlight ? visibleProjects[0] : null
   const gridProjects = hasSpotlight ? visibleProjects.slice(1) : visibleProjects
@@ -666,7 +646,7 @@ export default function PortfolioApp() {
           {/* SCREEN 2: SHIPPED PRODUCTS */}
           <section
             id="builds"
-            className="md:min-h-[calc(100svh-4rem)] flex flex-col justify-center py-14 sm:py-16 border-t border-[var(--hairline)] scroll-mt-16"
+            className="py-16 sm:py-20 border-t border-[var(--hairline)] scroll-mt-16"
           >
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
               <div className="space-y-2 max-w-xl ripple-shield">
@@ -674,48 +654,17 @@ export default function PortfolioApp() {
                   01 / Shipped Work
                 </div>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink)]">
-                  Real software you can open right now.
+                  Products I built and lead.
                 </h2>
               </div>
 
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-                {CATEGORIES.map((cat) => {
-                  const active = activeCategory === cat
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setActiveCategory(cat)}
-                      aria-pressed={active}
-                      className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors ${
-                        active
-                          ? 'bg-[var(--ink)] text-[var(--paper)] border-[var(--ink)]'
-                          : 'bg-[var(--surface)] text-[var(--ink-muted)] border-[var(--hairline)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  )
-                })}
-              </div>
+              <p className="max-w-sm text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed md:text-right">
+                Three products I designed, built, and run end to end, from mobile apps to real-time
+                backends.
+              </p>
             </div>
 
-            {visibleProjects.length === 0 ? (
-              <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--surface)] p-12 text-center">
-                <p className="text-sm text-[var(--ink-muted)]">
-                  No projects match that exact combination.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveCategory('All')
-                  }}
-                  className="mt-4 px-5 py-2.5 rounded-xl bg-[var(--ink)] text-[var(--paper)] text-xs font-semibold"
-                >
-                  Show All Projects
-                </button>
-              </div>
-            ) : (
+            {visibleProjects.length > 0 && (
               <div className="space-y-7 sm:space-y-8">
                 {spotlightProject && (
                   <article
@@ -773,7 +722,7 @@ export default function PortfolioApp() {
                         </div>
 
                         <ul className="space-y-2 pt-1">
-                          {spotlightProject.highlights.slice(0, 2).map((item, i) => (
+                          {spotlightProject.highlights.slice(0, 4).map((item, i) => (
                             <li
                               key={i}
                               className="flex items-start gap-2.5 text-xs sm:text-[13px] text-[var(--ink)]/90 leading-relaxed"
@@ -897,84 +846,55 @@ export default function PortfolioApp() {
                   ))}
                 </div>
 
-                {hiddenCount > 0 && (
-                  <div className="pt-2 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => setShowAllProjects(true)}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[var(--hairline)] bg-[var(--surface)] text-xs sm:text-sm font-semibold text-[var(--ink)] hover:border-[var(--accent)]/50 hover:bg-[var(--surface-muted)]/60 transition"
-                    >
-                      <span>Show all {filteredProjects.length} projects ({hiddenCount} more)</span>
-                      <IconChevronDown className="w-4 h-4" />
-                    </button>
+                <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
+                  <div className="lg:col-span-4 space-y-2">
+                    <div className="text-xs font-mono uppercase tracking-wider text-[var(--accent)] font-semibold">
+                      Also built for the community
+                    </div>
+                    <p className="text-sm sm:text-[15px] text-[var(--ink-muted)] leading-relaxed">
+                      Smaller civic and safety tools I made for neighbors and local causes, alongside
+                      Whenly&apos;s free, no-login apps.
+                    </p>
                   </div>
-                )}
+                  <ul className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {COMMUNITY_PROJECTS.map((item) => (
+                      <li key={item.id}>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group h-full flex items-start justify-between gap-3 rounded-2xl border border-[var(--hairline)] bg-[var(--paper)] p-4 hover:border-[var(--accent)]/40 transition-colors"
+                        >
+                          <span className="space-y-1 min-w-0">
+                            <span className="block font-display font-bold text-[15px] text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+                              {item.title}
+                            </span>
+                            <span className="block text-sm text-[var(--ink-muted)] leading-relaxed">
+                              {item.desc}
+                            </span>
+                          </span>
+                          <IconArrowUpRight
+                            aria-hidden="true"
+                            className="w-4 h-4 mt-1 shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--accent)] transition-colors"
+                          />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             )}
-          </section>
-
-          {/* SCREEN 3: LIVE BROWSER TOOLS (WHENLY) */}
-          <section className="md:min-h-[calc(100svh-4rem)] flex flex-col justify-center py-14 sm:py-16 border-t border-[var(--hairline)]">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
-              <div className="space-y-2 max-w-xl ripple-shield">
-                <div className="text-xs font-mono uppercase tracking-wider text-[var(--accent)] font-semibold">
-                  02 / Try Live · whenly.org
-                </div>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink)]">
-                  8 free, privacy-first browser tools.
-                </h2>
-                <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
-                  Built under HaciGroup so your files stay local on your device, with no logins or paywalls.
-                </p>
-              </div>
-              <a
-                href="https://whenly.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[var(--hairline)] bg-[var(--surface)] text-xs font-mono font-semibold text-[var(--ink)] hover:border-[var(--accent)]/50 transition shrink-0 self-start sm:self-auto"
-              >
-                <span>Open whenly.org</span>
-                <IconArrowUpRight className="w-3.5 h-3.5 text-[var(--accent)]" />
-              </a>
-            </div>
-
-            <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--surface)] overflow-hidden grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0">
-              {WHENLY_TOOLS.map((tool, idx) => (
-                <a
-                  key={tool.name}
-                  href={tool.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`group p-5 sm:p-6 flex items-start justify-between gap-4 hover:bg-[var(--surface-muted)]/45 transition-colors ${
-                    idx >= 2 ? 'sm:border-t border-[var(--hairline)]' : ''
-                  } ${idx % 2 === 1 ? 'sm:border-l border-[var(--hairline)]' : ''}`}
-                >
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-display font-bold text-base text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
-                        {tool.name}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[var(--surface-muted)] text-[11px] font-mono text-[var(--ink-muted)]">
-                        {tool.tag}
-                      </span>
-                    </div>
-                    <p className="text-sm text-[var(--ink-muted)] leading-relaxed">{tool.desc}</p>
-                  </div>
-                  <IconArrowUpRight className="w-4 h-4 text-[var(--ink-muted)] group-hover:text-[var(--accent)] shrink-0 mt-1 transition-colors" />
-                </a>
-              ))}
-            </div>
           </section>
 
           {/* SCREEN 4: EXPERIENCE */}
           <section
             id="experience"
-            className="md:min-h-[calc(100svh-4rem)] flex flex-col justify-center py-14 sm:py-16 border-t border-[var(--hairline)] scroll-mt-16"
+            className="py-16 sm:py-20 border-t border-[var(--hairline)] scroll-mt-16"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
               <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4 ripple-shield">
                 <div className="text-xs font-mono uppercase tracking-wider text-[var(--accent)] font-semibold">
-                  03 / Experience
+                  02 / Experience
                 </div>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink)] leading-tight">
                   Leading interns &amp; shipping production apps.
@@ -1096,11 +1016,11 @@ export default function PortfolioApp() {
           {/* SCREEN 5: HOW I BUILD */}
           <section
             id="workflow"
-            className="md:min-h-[calc(100svh-4rem)] flex flex-col justify-center py-14 sm:py-16 border-t border-[var(--hairline)] scroll-mt-16"
+            className="py-16 sm:py-20 border-t border-[var(--hairline)] scroll-mt-16"
           >
             <div className="max-w-2xl space-y-2 mb-10 ripple-shield">
               <div className="text-xs font-mono uppercase tracking-wider text-[var(--accent)] font-semibold">
-                04 / How I Build
+                03 / How I Build
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink)]">
                 Fast iteration, backed by engineering judgment.
@@ -1186,11 +1106,11 @@ export default function PortfolioApp() {
           {/* SCREEN 6: SKILLS & EDUCATION */}
           <section
             id="skills"
-            className="md:min-h-[calc(100svh-4rem)] flex flex-col justify-center py-14 sm:py-16 border-t border-[var(--hairline)] scroll-mt-16 space-y-8 sm:space-y-9"
+            className="py-16 sm:py-20 border-t border-[var(--hairline)] scroll-mt-16 space-y-8 sm:space-y-9"
           >
             <div className="max-w-2xl space-y-2 ripple-shield">
               <div className="text-xs font-mono uppercase tracking-wider text-[var(--accent)] font-semibold">
-                05 / Technical Stack &amp; Credentials
+                04 / Technical Stack &amp; Credentials
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink)]">
                 Core technologies &amp; engineering stack.
@@ -1263,7 +1183,7 @@ export default function PortfolioApp() {
           {/* SCREEN 7: CONTACT */}
           <section
             id="contact"
-            className="flex flex-col justify-center py-14 sm:py-16 border-t border-[var(--hairline)] scroll-mt-16"
+            className="py-16 sm:py-20 border-t border-[var(--hairline)] scroll-mt-16"
           >
             <div className="rounded-3xl border border-[var(--hairline)] bg-[#141417] dark:bg-[#16161a] text-[#f5f5f4] p-7 sm:p-12">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">

@@ -12,13 +12,10 @@ import {
   IconMoon,
   IconCornerDownLeft,
 } from '@tabler/icons-react'
-import { PROFILE, PROJECTS as LEGACY_PROJECTS } from '../data/portfolio'
-import { SYSTEMS_AND_FLAGSHIP_PROJECTS } from '../data/systemsLab'
+import { PROFILE } from '../data/portfolio'
+import { FEATURED_PROJECTS } from '../data/systemsLab'
 
-const PROJECTS = [
-  ...SYSTEMS_AND_FLAGSHIP_PROJECTS,
-  ...LEGACY_PROJECTS.filter((p) => p.previewType === 'image'),
-]
+const PROJECTS = FEATURED_PROJECTS
 
 export default function CommandPalette({
   open,

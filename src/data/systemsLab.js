@@ -15,6 +15,7 @@ const ENRICHED_META = {
       'Owned roadmap, sprint planning, mentoring, and PR reviews for 17 engineering interns over 1.5 years (5–6 active at a time).',
       'Built native iOS & Android Rider and Driver apps (React Native / Expo + Google Maps Navigation SDK) with turn-by-turn routing and arrival geofencing.',
       'Engineered the real-time ride-matching backend handling live GPS streaming, trip state transitions, background job queues, and Stripe payments.',
+      `Architected the 15-module operations portal (${OPS_HOST}) for live dispatch, driver verification, geofenced service areas, payouts, and audit logs.`,
     ],
     stack: [
       'Turborepo',
@@ -96,6 +97,27 @@ const FLAGSHIP_PROJECTS = BASE_PROJECTS.filter((p) => p.previewType !== 'image')
   ...p,
   ...(ENRICHED_META[p.id] || {}),
 }))
+
+const byId = (id) => FLAGSHIP_PROJECTS.find((p) => p.id === id)
+
+// The few substantial products shown as full cards on the home page.
+export const FEATURED_PROJECTS = [byId('nela-ride'), byId('handyhack'), byId('whenly')].filter(Boolean)
+
+// Smaller civic and community builds, mentioned briefly instead of as full cards.
+export const COMMUNITY_PROJECTS = [
+  {
+    id: 'ca-transparency',
+    title: 'California Public-Spending Explorer',
+    desc: 'Links state agencies and vendors to the primary source documents behind each payment.',
+    url: 'https://hacigroup.org/transparency',
+  },
+  {
+    id: 'whiskers-whistle',
+    title: 'Whiskers Whistle',
+    desc: 'Community platform for reporting animal abuse and raising local awareness.',
+    url: 'https://www.whiskerswhistle.com/',
+  },
+]
 
 export const SYSTEMS_AND_FLAGSHIP_PROJECTS = [
   FLAGSHIP_PROJECTS[0],
