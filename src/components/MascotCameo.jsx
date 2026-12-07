@@ -47,6 +47,8 @@ function drawPaw(ctx, x, y, scale = 1, angle = 0) {
   ctx.restore()
 }
 
+let lastMascotPos = null
+
 function drawCameoHead(ctx, x, y, opts) {
   const {
     scale = 0.84,
@@ -56,13 +58,20 @@ function drawCameoHead(ctx, x, y, opts) {
     whistling = false,
     winking = false,
     happy = false,
+    cheeky = false,
+    tongueP = 0,
     shades = false,
     t = 0,
     alpha = 1,
     walking = false,
     walkPhase = 0,
     upsideDown = false,
+    skipTrack = false,
   } = opts
+
+  if (!skipTrack && alpha > 0.05) {
+    lastMascotPos = { x, y, scale }
+  }
 
   const antennaSway = Math.sin(t * 7.2) * 0.15
 
@@ -177,6 +186,17 @@ function drawCameoHead(ctx, x, y, opts) {
     ctx.fillStyle = '#fbbf24'
     ctx.lineWidth = 2.3
     ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+
+    const drawChevronEye = (cx, dir) => {
+      const ex = cx + lookX * 0.4
+      const ey = -1.9 + lookY * 0.4
+      ctx.beginPath()
+      ctx.moveTo(ex - dir * 2.4, ey - 2.1)
+      ctx.lineTo(ex + dir * 2.1, ey)
+      ctx.lineTo(ex - dir * 2.4, ey + 2.1)
+      ctx.stroke()
+    }
 
     const drawEye = (cx, isClosed) => {
       const ex = cx + lookX
@@ -197,14 +217,55 @@ function drawCameoHead(ctx, x, y, opts) {
       }
     }
 
-    drawEye(-6.2, happy)
-    drawEye(6.2, happy || winking)
+    if (cheeky) {
+      drawChevronEye(-6.2, 1)
+      drawChevronEye(6.2, -1)
+    } else {
+      drawEye(-6.2, happy)
+      drawEye(6.2, happy || winking)
+    }
   }
 
   ctx.strokeStyle = '#fde68a'
   ctx.lineWidth = 2
   ctx.lineCap = 'round'
-  if (whistling) {
+  if (tongueP > 0.04) {
+    ctx.beginPath()
+    ctx.moveTo(-5 + lookX * 0.4, 2.5)
+    ctx.quadraticCurveTo(lookX * 0.4, 4.0, 5 + lookX * 0.4, 2.5)
+    ctx.stroke()
+
+    const wiggle = Math.sin(t * 23) * 1.4 * tongueP
+    const len = 7.2 * tongueP
+    const tw = 3.4
+    const mx = lookX * 0.4
+
+    ctx.save()
+    const tGrad = ctx.createLinearGradient(mx, 2.6, mx, 3 + len)
+    tGrad.addColorStop(0, '#fb7185')
+    tGrad.addColorStop(0.55, '#f43f5e')
+    tGrad.addColorStop(1, '#fda4af')
+    ctx.fillStyle = tGrad
+    ctx.strokeStyle = '#881337'
+    ctx.lineWidth = 0.85
+    ctx.beginPath()
+    ctx.moveTo(mx - tw, 2.8)
+    ctx.quadraticCurveTo(mx - tw - 0.3 + wiggle * 0.5, 2.8 + len * 0.66, mx + wiggle, 2.8 + len)
+    ctx.quadraticCurveTo(mx + tw + 0.3 + wiggle * 0.5, 2.8 + len * 0.66, mx + tw, 2.8)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+
+    if (tongueP > 0.35) {
+      ctx.strokeStyle = 'rgba(136, 19, 55, 0.45)'
+      ctx.lineWidth = 0.8
+      ctx.beginPath()
+      ctx.moveTo(mx, 3.2)
+      ctx.lineTo(mx + wiggle * 0.65, 2.8 + len * 0.68)
+      ctx.stroke()
+    }
+    ctx.restore()
+  } else if (whistling) {
     const pulse = 2.1 + Math.sin(t * 10) * 0.45
     ctx.beginPath()
     ctx.arc(lookX * 0.8, 4.2, pulse, 0, Math.PI * 2)
@@ -222,6 +283,111 @@ function drawCameoHead(ctx, x, y, opts) {
   ctx.fill()
 
   ctx.restore()
+}
+
+function hasDirectTextNode(el) {
+  if (!el || !el.childNodes) return false
+  for (let i = 0; i < el.childNodes.length; i++) {
+    const n = el.childNodes[i]
+    if (n.nodeType === 3 && n.textContent && n.textContent.trim().length > 0) return true
+  }
+  return false
+}
+
+function isBgSpotEmpty(cx, cy, radius = 48) {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  if (cx < 72 || cx > vw - 72 || cy < 112 || cy > vh - 92) return false
+
+  const d = radius * 0.72
+  const pts = [
+    [cx, cy],
+    [cx - radius, cy],
+    [cx + radius, cy],
+    [cx, cy - radius],
+    [cx, cy + radius],
+    [cx - d, cy - d],
+    [cx + d, cy - d],
+    [cx - d, cy + d],
+    [cx + d, cy + d],
+  ]
+
+  for (let i = 0; i < pts.length; i++) {
+    const [px, py] = pts[i]
+    const stack = document.elementsFromPoint(px, py)
+    for (let j = 0; j < stack.length; j++) {
+      const el = stack[j]
+      const tag = el.tagName
+      if (
+        tag === 'HTML' ||
+        tag === 'BODY' ||
+        tag === 'CANVAS' ||
+        el.id === 'top' ||
+        tag === 'MAIN' ||
+        tag === 'SECTION'
+      ) {
+        continue
+      }
+      if (
+        el.matches(
+          '[data-crumble-ignore="true"], header, nav, footer, article, h1, h2, h3, h4, h5, h6, p, a, button, input, textarea, select, label, img, svg, ul, ol, li, dl, dt, dd, kbd, code, [role="button"], [role="dialog"], .rounded-3xl, .rounded-2xl, .rounded-xl, .rounded-full'
+        )
+      ) {
+        return false
+      }
+      if (hasDirectTextNode(el)) return false
+    }
+  }
+  return true
+}
+
+function pickEmptyBgSpot(width, height, avoidSpot = null) {
+  const main = document.querySelector('main')
+  const mr = main ? main.getBoundingClientRect() : null
+  const candidates = []
+
+  // Prefer side margins outside <main> + open gaps inside sections
+  if (mr && mr.left > 148) {
+    for (let k = 0; k < 5; k++) {
+      candidates.push({
+        x: 74 + Math.random() * (mr.left - 122),
+        y: 135 + Math.random() * Math.max(80, height - 250),
+      })
+    }
+  }
+  if (mr && width - mr.right > 148) {
+    for (let k = 0; k < 5; k++) {
+      candidates.push({
+        x: mr.right + 48 + Math.random() * (width - mr.right - 122),
+        y: 135 + Math.random() * Math.max(80, height - 250),
+      })
+    }
+  }
+  for (let k = 0; k < 22; k++) {
+    candidates.push({
+      x: 84 + Math.random() * Math.max(80, width - 168),
+      y: 128 + Math.random() * Math.max(80, height - 236),
+    })
+  }
+
+  // Shuffle candidates
+  for (let i = candidates.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const tmp = candidates[i]
+    candidates[i] = candidates[j]
+    candidates[j] = tmp
+  }
+
+  let fallback = null
+  for (let i = 0; i < candidates.length; i++) {
+    const c = candidates[i]
+    if (!isBgSpotEmpty(c.x, c.y, 48)) continue
+    if (!fallback) fallback = c
+    if (!avoidSpot || Math.hypot(c.x - avoidSpot.x, c.y - avoidSpot.y) >= 180) {
+      return c
+    }
+  }
+  return fallback
 }
 
 function findVisibleContainers() {
@@ -291,7 +457,6 @@ function pickStealableLetter() {
   const targetSpan = document.createElement('span')
   targetSpan.textContent = ch
   targetSpan.style.display = 'inline-block'
-  targetSpan.style.transition = 'color 300ms ease, text-shadow 300ms ease, opacity 300ms ease'
   const after = document.createTextNode(raw.slice(charIdx + 1))
 
   wrapper.appendChild(before)
@@ -305,13 +470,20 @@ function pickStealableLetter() {
     return null
   }
 
+  let displayChar = ch
+  if (computed.textTransform === 'uppercase') displayChar = ch.toUpperCase()
+  else if (computed.textTransform === 'lowercase') displayChar = ch.toLowerCase()
+
+  const fontStyle = computed.fontStyle && computed.fontStyle !== 'normal' ? `${computed.fontStyle} ` : ''
   return {
-    char: ch,
+    char: displayChar,
     span: targetSpan,
     parent,
     originalTextNode: node,
     wrapper,
-    font: `${computed.fontWeight} ${computed.fontSize} ${computed.fontFamily}`,
+    width: rect.width,
+    height: rect.height,
+    font: `${fontStyle}${computed.fontWeight} ${computed.fontSize} ${computed.fontFamily}`,
     color: computed.color,
   }
 }
@@ -321,7 +493,8 @@ function applyMissingSilhouette(span, computedColor) {
   const r = m ? m[1] : '128'
   const g = m ? m[2] : '128'
   const b = m ? m[3] : '128'
-  // Hollow ghost silhouette derived from the heading's own ink color — works identically on light & dark BGs
+  // Instant switch (no CSS transition) so the DOM-to-canvas handoff has zero double-letter ghosting
+  span.style.transition = 'none'
   span.style.color = `rgba(${r}, ${g}, ${b}, 0.05)`
   span.style.webkitTextStroke = `1.4px rgba(${r}, ${g}, ${b}, 0.28)`
   span.style.textShadow = 'none'
@@ -331,6 +504,206 @@ function smoothstep(x) {
   const c = Math.max(0, Math.min(1, x))
   // Quintic smootherstep for silky acceleration and deceleration
   return c * c * c * (c * (c * 6 - 15) + 10)
+}
+
+function spawnPopSparks(particles, x, y, count = 7) {
+  for (let i = 0; i < count; i++) {
+    const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45
+    const spd = 48 + Math.random() * 58
+    particles.push({
+      kind: 'spark',
+      x,
+      y,
+      vx: Math.cos(a) * spd,
+      vy: Math.sin(a) * spd - 14,
+      r: 1.8 + Math.random() * 1.6,
+      age: 0,
+      life: 0.26 + Math.random() * 0.14,
+    })
+  }
+}
+
+function drawStolenLetter(ctx, heist, x, y, angle = 0, scaleX = 1, scaleY = 1, alpha = 1, detached = true) {
+  ctx.save()
+  ctx.globalAlpha = alpha
+  ctx.translate(x, y)
+  ctx.rotate(angle)
+  ctx.scale(scaleX, scaleY)
+  if (detached) {
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.22)'
+    ctx.shadowBlur = 6
+    ctx.shadowOffsetY = 3
+  }
+  ctx.font = heist.font
+  ctx.fillStyle = heist.color
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(heist.char, 0, 0)
+  ctx.restore()
+}
+
+// Shared physical grab -> tug 1 -> tug 2 -> pop free -> hoist overhead sequence (1.56s total)
+const GRAB_HEIST_DURATION = 1.56
+
+function renderGrabPullHoist(ctx, cameo, particles, tx, ty, pullDir, localT, totalT) {
+  const heist = cameo.heist
+  const letterW = heist.width || 16
+  const sideOffset = Math.max(22, Math.min(34, letterW * 0.55 + 17))
+  const stopX = tx + pullDir * sideOffset
+  const stopY = ty + 6
+  const gripHalfW = Math.max(5, Math.min(12, letterW * 0.42))
+  const faceDir = -pullDir
+
+  if (localT < 0.3) {
+    // 1. Lean in & reach both paws cleanly onto the left & right edges of the letter
+    const p = smoothstep(localT / 0.3)
+    const mx = stopX + faceDir * 3.5 * p
+    const my = stopY
+    cameo.x = mx
+    cameo.y = my
+
+    drawCameoHead(ctx, mx, my, {
+      scale: 0.79,
+      tilt: faceDir * 0.14 * p,
+      lookX: faceDir * 2.8,
+      lookY: -0.9,
+      t: totalT,
+      alpha: 1,
+      walking: true,
+      walkPhase: cameo.walkPhase,
+    })
+
+    const lStartX = mx - 13
+    const rStartX = mx + 13
+    const startY = my + 3
+    const lx = lStartX + (tx - gripHalfW - lStartX) * p
+    const ly = startY + (ty + 1 - startY) * p
+    const rx = rStartX + (tx + gripHalfW - rStartX) * p
+    const ry = startY + (ty + 1 - startY) * p
+    drawPaw(ctx, lx, ly, 0.86, -0.35 * p)
+    drawPaw(ctx, rx, ry, 0.86, 0.35 * p)
+    return
+  }
+
+  // Seamless handoff from DOM letter to canvas letter at exact (tx, ty)
+  if (!cameo.stolen) {
+    cameo.stolen = true
+    applyMissingSilhouette(heist.span, heist.color)
+  }
+
+  if (localT < 1.14) {
+    // 2. Two physical tugs with resistance & strain tremor
+    let tension = 0
+    let tremor = 0
+    let straining = false
+    if (localT < 0.64) {
+      const p1 = (localT - 0.3) / 0.34
+      tension = Math.sin(p1 * Math.PI) * 0.56
+      if (!cameo.tugPuffDone && p1 >= 0.45) {
+        cameo.tugPuffDone = true
+        particles.push({
+          kind: 'puff',
+          x: stopX + pullDir * 8,
+          y: stopY + 19,
+          vx: pullDir * 32,
+          vy: -10,
+          r: 2.8,
+          age: 0,
+          life: 0.28,
+        })
+      }
+    } else {
+      const p2 = (localT - 0.64) / 0.5
+      tension = 0.12 + 0.88 * smoothstep(p2)
+      tremor = Math.sin(totalT * 58) * 0.9 * tension
+      straining = p2 > 0.22
+    }
+
+    const mx = stopX + pullDir * (9.5 * tension) + tremor * 0.45
+    const my = stopY + tension * 1.5
+    cameo.x = mx
+    cameo.y = my
+
+    const letterX = tx + pullDir * (11 * tension) + tremor
+    const letterY = ty - tension * 1.2 + Math.abs(tremor) * 0.3
+    const letterAngle = pullDir * (0.24 * tension)
+    const scaleX = 1 + 0.065 * tension
+    const scaleY = 1 - 0.045 * tension
+
+    drawCameoHead(ctx, mx, my, {
+      scale: 0.8,
+      tilt: pullDir * (0.34 * tension),
+      lookX: faceDir * 2.4,
+      lookY: -0.8,
+      cheeky: straining,
+      t: totalT,
+      alpha: 1,
+      walking: true,
+      walkPhase: cameo.walkPhase,
+    })
+
+    drawStolenLetter(ctx, heist, letterX, letterY, letterAngle, scaleX, scaleY, 1, tension > 0.15)
+
+    // Keep both paws locked onto the letter's transformed left & right edges
+    const cosA = Math.cos(letterAngle)
+    const sinA = Math.sin(letterAngle)
+    drawPaw(ctx, letterX - gripHalfW * cosA, letterY - gripHalfW * sinA + 1, 0.86, letterAngle - 0.32)
+    drawPaw(ctx, letterX + gripHalfW * cosA, letterY + gripHalfW * sinA + 1, 0.86, letterAngle + 0.32)
+    return
+  }
+
+  // 3. POP LOOSE! Recoil hop & smooth arc hoisting the letter overhead
+  if (!cameo.popped) {
+    cameo.popped = true
+    spawnPopSparks(particles, tx, ty, 7)
+    particles.push({
+      kind: 'puff',
+      x: stopX + pullDir * 12,
+      y: stopY + 18,
+      vx: pullDir * 44,
+      vy: -14,
+      r: 3.2,
+      age: 0,
+      life: 0.32,
+    })
+  }
+
+  const hp = smoothstep((localT - 1.14) / (GRAB_HEIST_DURATION - 1.14))
+  const recoilBack = (1 - hp) * 9.5
+  const hop = Math.sin(hp * Math.PI) * 7.5
+  const mx = stopX + pullDir * recoilBack
+  const my = stopY - hop
+  cameo.x = mx
+  cameo.y = my
+
+  const startLX = tx + pullDir * 11
+  const startLY = ty - 1.2
+  const endLX = mx
+  const endLY = my - 31
+  const letterX = startLX + (endLX - startLX) * hp
+  const letterY = startLY + (endLY - startLY) * hp - Math.sin(hp * Math.PI) * 11
+  const letterAngle = pullDir * (0.24 * (1 - hp) + 0.14 * hp)
+  // Subtle celebratory squash-and-stretch as it pops free
+  const popBounce = Math.sin(hp * Math.PI) * 0.08
+
+  drawCameoHead(ctx, mx, my, {
+    scale: 0.79,
+    tilt: pullDir * (0.34 * (1 - hp) + 0.18 * hp),
+    lookX: pullDir * 2.4 * hp + faceDir * 2.4 * (1 - hp),
+    lookY: -1.4,
+    happy: true,
+    t: totalT,
+    alpha: 1,
+    walking: true,
+    walkPhase: cameo.walkPhase,
+  })
+
+  drawStolenLetter(ctx, heist, letterX, letterY, letterAngle, 1 - popBounce * 0.5, 1 + popBounce, 1, true)
+
+  const pawHalfW = gripHalfW * (1 - hp) + 11 * hp
+  const pawOffY = 1 * (1 - hp) + 11 * hp
+  drawPaw(ctx, letterX - pawHalfW, letterY + pawOffY, 0.85, -0.42)
+  drawPaw(ctx, letterX + pawHalfW, letterY + pawOffY, 0.85, 0.42)
 }
 
 export default function MascotCameo({ enabled = true }) {
@@ -359,10 +732,28 @@ export default function MascotCameo({ enabled = true }) {
     let particles = []
     let particleCooldown = 0
     let pausedForCrumble = false
+    let summonedByClick = false
+    let wasInterruptedByClick = false
+    let firstDeckSeeded = false
     let behaviorDeck = []
     let lastKind = ''
     let activeHeist = null
     let heistRestoreTimer = null
+
+    const setCameoVisibleFlag = (val) => {
+      if (typeof window !== 'undefined') {
+        window.__erdihaCameoVisible = Boolean(val)
+      }
+    }
+
+    const finishCameo = (nextDelayMs = null) => {
+      cameo = null
+      lastMascotPos = null
+      setCameoVisibleFlag(false)
+      if (typeof nextDelayMs === 'number') {
+        scheduleNext(nextDelayMs)
+      }
+    }
 
     const restoreStolenLetter = () => {
       if (heistRestoreTimer) {
@@ -380,7 +771,7 @@ export default function MascotCameo({ enabled = true }) {
 
     const resize = () => {
       if (window.innerWidth < 768) {
-        cameo = null
+        finishCameo()
         particles = []
         restoreStolenLetter()
         ctx.clearRect(0, 0, width, height)
@@ -399,8 +790,14 @@ export default function MascotCameo({ enabled = true }) {
     const scheduleNext = (delayMs) => {
       if (timerId) clearTimeout(timerId)
       timerId = setTimeout(() => {
-        if (!enabledRef.current || pausedForCrumble || document.hidden || window.innerWidth < 768) {
-          scheduleNext(7000)
+        if (
+          !enabledRef.current ||
+          pausedForCrumble ||
+          summonedByClick ||
+          document.hidden ||
+          window.innerWidth < 768
+        ) {
+          scheduleNext(6500)
           return
         }
         spawnCameo()
@@ -409,6 +806,8 @@ export default function MascotCameo({ enabled = true }) {
 
     const refillDeck = (hasContainers) => {
       const all = [
+        'bg-rip-taunt',
+        'bg-rip-escapade',
         'letter-heist',
         'bond-rappel',
         'corner-peek',
@@ -426,6 +825,14 @@ export default function MascotCameo({ enabled = true }) {
         all[i] = all[j]
         all[j] = tmp
       }
+      // On initial load, surface the background-rip routines early so they don't hide behind 8 other cameos
+      if (!firstDeckSeeded) {
+        firstDeckSeeded = true
+        const rips = Math.random() > 0.5 ? ['bg-rip-taunt', 'bg-rip-escapade'] : ['bg-rip-escapade', 'bg-rip-taunt']
+        const rest = all.filter((k) => k !== 'bg-rip-taunt' && k !== 'bg-rip-escapade')
+        behaviorDeck = [rips[0], rest[0], rips[1], ...rest.slice(1)]
+        return
+      }
       // Guarantee the first item of the new deck is never the same as the last played routine
       if (all.length > 1 && all[0] === lastKind) {
         const swapIdx = 1 + Math.floor(Math.random() * (all.length - 1))
@@ -437,6 +844,7 @@ export default function MascotCameo({ enabled = true }) {
     }
 
     const spawnCameo = () => {
+      if (summonedByClick || pausedForCrumble) return
       const containers = findVisibleContainers()
       const hasContainers = containers.length > 0
       if (behaviorDeck.length === 0) {
@@ -447,7 +855,7 @@ export default function MascotCameo({ enabled = true }) {
       let kind = behaviorDeck.shift()
       let guard = 0
       while (
-        guard < 8 &&
+        guard < 10 &&
         ((!hasContainers && (kind === 'card-pullup' || kind === 'card-side')) || kind === lastKind)
       ) {
         if (behaviorDeck.length === 0) refillDeck(hasContainers)
@@ -456,6 +864,79 @@ export default function MascotCameo({ enabled = true }) {
       }
       if (!kind) kind = 'bond-rappel'
       lastKind = kind
+
+      if (kind === 'bg-rip-taunt') {
+        const spot = pickEmptyBgSpot(width, height)
+        if (spot) {
+          const duration = 2.7
+          cameo = {
+            kind: 'bg-rip-taunt-proxy',
+            x: spot.x,
+            y: spot.y,
+            age: 0,
+            duration: duration + 0.1,
+          }
+          setCameoVisibleFlag(true)
+          window.dispatchEvent(
+            new CustomEvent('erdiha-bg-taunt', { detail: { x: spot.x, y: spot.y, duration } })
+          )
+          particles = []
+          lastTime = performance.now()
+          if (!rafId) rafId = requestAnimationFrame(tick)
+          return
+        }
+        kind = 'corner-peek'
+      }
+
+      if (kind === 'bg-rip-escapade') {
+        const entry = pickEmptyBgSpot(width, height)
+        if (entry) {
+          const exit = pickEmptyBgSpot(width, height, entry) || entry
+          restoreStolenLetter()
+          const wantsHeist = Math.random() > 0.45
+          const heist = wantsHeist ? pickStealableLetter() : null
+          if (heist) activeHeist = heist
+
+          // Pick a playful mid-point near the center/margins if doing the cheeky rascal taunt run
+          const midX = Math.max(
+            95,
+            Math.min(width - 95, (entry.x + exit.x) * 0.5 + (Math.random() - 0.5) * 140)
+          )
+          const midY = Math.max(
+            135,
+            Math.min(height - 105, (entry.y + exit.y) * 0.5 + (Math.random() - 0.5) * 90)
+          )
+
+          cameo = {
+            kind: 'bg-rip-escapade',
+            subkind: heist ? 'heist' : 'rascal',
+            heist,
+            stolen: false,
+            popped: false,
+            tugPuffDone: false,
+            entry,
+            exit,
+            mid: { x: midX, y: midY },
+            x: entry.x,
+            y: entry.y,
+            walkPhase: 0,
+            exitPortalFired: false,
+            age: 0,
+          }
+          setCameoVisibleFlag(true)
+          window.dispatchEvent(
+            new CustomEvent('erdiha-bg-portal', {
+              detail: { x: entry.x, y: entry.y, duration: 0.95, power: 0.9 },
+            })
+          )
+          particles = []
+          particleCooldown = 0.08
+          lastTime = performance.now()
+          if (!rafId) rafId = requestAnimationFrame(tick)
+          return
+        }
+        kind = 'walk'
+      }
 
       if (kind === 'letter-heist') {
         restoreStolenLetter()
@@ -481,6 +962,8 @@ export default function MascotCameo({ enabled = true }) {
             fleeDir,
             fleeEndX,
             stolen: false,
+            popped: false,
+            tugPuffDone: false,
             walkPhase: 0,
             age: 0,
           }
@@ -506,17 +989,20 @@ export default function MascotCameo({ enabled = true }) {
           const r = heist.span.getBoundingClientRect()
           const targetX = r.left + r.width / 2
           const targetY = r.top + r.height / 2
+          const side = targetX < width * 0.5 ? 1 : -1
           cameo = {
             kind: 'bond-rappel',
             heist,
             stealLetter: true,
             stolen: false,
+            popped: false,
+            side,
             x: targetX,
             ropeLength: Math.max(120, targetY - 64 + 24),
             targetY,
             upsideDown: false,
             age: 0,
-            duration: 6.8,
+            duration: 7.4,
           }
         } else {
           const main = document.querySelector('main')
@@ -636,30 +1122,329 @@ export default function MascotCameo({ enabled = true }) {
       ctx.clearRect(0, 0, width, height)
 
       if (!enabledRef.current || pausedForCrumble || window.innerWidth < 768) {
-        cameo = null
+        finishCameo()
         particles = []
         rafId = null
         return
       }
 
       if (cameo) {
-        cameo.age += dt
-        const t = cameo.age
+        setCameoVisibleFlag(true)
 
-        if (cameo.kind === 'letter-heist') {
+        // Rapid zip-away when user clicks background so there is strictly ONE mascot
+        if (cameo.retreating) {
+          cameo.retreatAge += dt
+          const rp = Math.min(1, cameo.retreatAge / 0.15)
+          if (lastMascotPos) {
+            const rEase = smoothstep(rp)
+            const rScale = Math.max(0.05, (lastMascotPos.scale || 0.82) * (1 - rEase * 0.85))
+            drawCameoHead(ctx, lastMascotPos.x, lastMascotPos.y + rEase * 16, {
+              scale: rScale,
+              tilt: -0.22 * rEase,
+              happy: false,
+              t: cameo.age,
+              alpha: Math.max(0, 1 - rEase),
+              skipTrack: true,
+            })
+          }
+          if (rp >= 1 || !lastMascotPos) {
+            finishCameo()
+          }
+        } else {
+          cameo.age += dt
+          const t = cameo.age
+
+          if (cameo.kind === 'bg-rip-taunt-proxy') {
+            if (t >= cameo.duration) {
+              finishCameo(9000 + Math.random() * 9500)
+            }
+          } else if (cameo.kind === 'bg-rip-escapade') {
+            const { entry, exit } = cameo
+            if (cameo.subkind === 'heist') {
+              const liveRect = cameo.heist?.span?.getBoundingClientRect?.()
+              if (!liveRect || liveRect.width < 2) {
+                restoreStolenLetter()
+                finishCameo(9000 + Math.random() * 9000)
+              } else {
+                const tx = liveRect.left + liveRect.width / 2
+                const ty = liveRect.top + liveRect.height / 2
+                const toLetterDir = tx >= entry.x ? 1 : -1
+                const toExitDir = exit.x >= tx ? 1 : -1
+                const letterW = cameo.heist.width || 16
+                const sideOffset = Math.max(22, Math.min(34, letterW * 0.55 + 17))
+                const stopX = tx + toExitDir * sideOffset
+                const grabStart = 1.48
+                const grabEnd = grabStart + GRAB_HEIST_DURATION
+                const sprintEnd = grabEnd + 0.94
+                const diveEnd = sprintEnd + 0.52
+
+                if (t < 0.62) {
+                  // 1. Climb out of ripped background hole!
+                  const p = smoothstep(t / 0.62)
+                  cameo.x = entry.x
+                  cameo.y = entry.y + (1 - p) * 26 - Math.sin(p * Math.PI) * 10
+                  ctx.save()
+                  ctx.beginPath()
+                  ctx.arc(entry.x, entry.y - 6, 20 + p * 38, 0, Math.PI * 2)
+                  ctx.clip()
+                  drawCameoHead(ctx, cameo.x, cameo.y, {
+                    scale: 0.42 + p * 0.38,
+                    tilt: Math.sin(t * 14) * 0.12,
+                    lookX: toLetterDir * 2.4,
+                    lookY: -0.8,
+                    winking: p > 0.55,
+                    t,
+                    alpha: Math.min(1, p * 1.6),
+                  })
+                  ctx.restore()
+                  if (p > 0.2 && p < 0.9) {
+                    drawPaw(ctx, entry.x - 16, entry.y + 10, 0.85, -0.3)
+                    drawPaw(ctx, entry.x + 16, entry.y + 10, 0.85, 0.3)
+                  }
+                } else if (t < grabStart) {
+                  // 2. Sneak-run from the rip right up beside the heading letter
+                  const p = smoothstep((t - 0.62) / (grabStart - 0.62))
+                  cameo.x = entry.x + (stopX - entry.x) * p
+                  cameo.y = entry.y + (ty + 6 - entry.y) * p - Math.abs(Math.sin(t * 16)) * 5
+                  cameo.walkPhase += dt * 17
+                  drawCameoHead(ctx, cameo.x, cameo.y, {
+                    scale: 0.78,
+                    tilt: toLetterDir * 0.14,
+                    lookX: toLetterDir * 2.8,
+                    lookY: -0.5,
+                    t,
+                    alpha: 1,
+                    walking: true,
+                    walkPhase: cameo.walkPhase,
+                  })
+                } else if (t < grabEnd) {
+                  // 3. Reach, grip, tug-tug, pop free & hoist overhead!
+                  renderGrabPullHoist(ctx, cameo, particles, tx, ty, toExitDir, t - grabStart, t)
+                } else if (t < sprintEnd) {
+                  // 4. Sprint to escape background spot & rip open the floor ahead!
+                  if (!cameo.exitPortalFired && t >= grabEnd + 0.52) {
+                    cameo.exitPortalFired = true
+                    window.dispatchEvent(
+                      new CustomEvent('erdiha-bg-portal', {
+                        detail: { x: exit.x, y: exit.y, duration: 1.0, power: 0.9 },
+                      })
+                    )
+                  }
+                  const p = smoothstep((t - grabEnd) / (sprintEnd - grabEnd))
+                  cameo.x = stopX + (exit.x - stopX) * p
+                  cameo.walkPhase += dt * 24
+                  const hop = Math.abs(Math.sin(cameo.walkPhase)) * 6.5
+                  cameo.y = ty + 6 + (exit.y - (ty + 6)) * p - hop
+
+                  particleCooldown -= dt
+                  if (particleCooldown <= 0) {
+                    particleCooldown = 0.05
+                    particles.push({
+                      kind: 'puff',
+                      x: cameo.x - toExitDir * 16,
+                      y: cameo.y + 18,
+                      vx: -toExitDir * (50 + Math.random() * 35),
+                      vy: -(5 + Math.random() * 12),
+                      r: 2.5 + Math.random() * 2.5,
+                      age: 0,
+                      life: 0.32,
+                    })
+                  }
+
+                  drawCameoHead(ctx, cameo.x, cameo.y, {
+                    scale: 0.78,
+                    tilt: toExitDir * 0.2,
+                    lookX: toExitDir * 3,
+                    lookY: 0,
+                    happy: true,
+                    t,
+                    alpha: 1,
+                    walking: true,
+                    walkPhase: cameo.walkPhase,
+                  })
+                  drawStolenLetter(
+                    ctx,
+                    cameo.heist,
+                    cameo.x,
+                    cameo.y - 31,
+                    toExitDir * 0.14 + Math.sin(cameo.walkPhase) * 0.08,
+                    1,
+                    1,
+                    1,
+                    true
+                  )
+                  drawPaw(ctx, cameo.x - 11, cameo.y - 20, 0.84, -0.45)
+                  drawPaw(ctx, cameo.x + 11, cameo.y - 20, 0.84, 0.45)
+                } else if (t < diveEnd) {
+                  // 5. Hop & dive down into the ripped escape hole WITH the stolen letter!
+                  const p = smoothstep((t - sprintEnd) / (diveEnd - sprintEnd))
+                  const arcY = -Math.sin(p * Math.PI) * 18 + p * 28
+                  cameo.x = exit.x
+                  cameo.y = exit.y + arcY
+                  const diveScale = 0.78 * (1 - p * 0.58)
+                  const diveAlpha = Math.max(0, 1 - Math.max(0, (p - 0.65) / 0.35))
+                  const letterScale = 1 - p * 0.55
+                  ctx.save()
+                  ctx.beginPath()
+                  ctx.arc(exit.x, exit.y - 6, 56 - p * 34, 0, Math.PI * 2)
+                  ctx.clip()
+                  drawCameoHead(ctx, cameo.x, cameo.y, {
+                    scale: diveScale,
+                    tilt: p * 0.25,
+                    cheeky: true,
+                    tongueP: 1 - p,
+                    t,
+                    alpha: diveAlpha,
+                  })
+                  drawStolenLetter(
+                    ctx,
+                    cameo.heist,
+                    cameo.x,
+                    cameo.y - 28 * letterScale,
+                    toExitDir * 0.14 + p * 0.3,
+                    letterScale,
+                    letterScale,
+                    diveAlpha,
+                    true
+                  )
+                  ctx.restore()
+                } else {
+                  finishCameo(9500 + Math.random() * 10500)
+                  heistRestoreTimer = setTimeout(() => {
+                    restoreStolenLetter()
+                  }, 2600)
+                }
+              }
+            } else {
+              // Subkind 'rascal': Rip out -> scurry over -> stick tongue out & wiggle paws -> rip escape hole & dive in!
+              const { mid } = cameo
+              const dir1 = mid.x >= entry.x ? 1 : -1
+              const dir2 = exit.x >= mid.x ? 1 : -1
+
+              if (t < 0.62) {
+                const p = smoothstep(t / 0.62)
+                cameo.x = entry.x
+                cameo.y = entry.y + (1 - p) * 26 - Math.sin(p * Math.PI) * 10
+                ctx.save()
+                ctx.beginPath()
+                ctx.arc(entry.x, entry.y - 6, 20 + p * 38, 0, Math.PI * 2)
+                ctx.clip()
+                drawCameoHead(ctx, cameo.x, cameo.y, {
+                  scale: 0.42 + p * 0.38,
+                  tilt: Math.sin(t * 14) * 0.12,
+                  lookX: dir1 * 2.2,
+                  lookY: -0.6,
+                  t,
+                  alpha: Math.min(1, p * 1.6),
+                })
+                ctx.restore()
+                if (p > 0.2 && p < 0.9) {
+                  drawPaw(ctx, entry.x - 16, entry.y + 10, 0.85, -0.3)
+                  drawPaw(ctx, entry.x + 16, entry.y + 10, 0.85, 0.3)
+                }
+              } else if (t < 1.55) {
+                const p = smoothstep((t - 0.62) / 0.93)
+                cameo.x = entry.x + (mid.x - entry.x) * p
+                cameo.walkPhase += dt * 16
+                cameo.y = entry.y + (mid.y - entry.y) * p - Math.abs(Math.sin(cameo.walkPhase)) * 4.5
+                drawCameoHead(ctx, cameo.x, cameo.y, {
+                  scale: 0.8,
+                  tilt: dir1 * 0.12,
+                  lookX: dir1 * 2.4,
+                  lookY: -0.4,
+                  whistling: true,
+                  t,
+                  alpha: 1,
+                  walking: true,
+                  walkPhase: cameo.walkPhase,
+                })
+              } else if (t < 3.05) {
+                // Stop, face viewer, squint '> <', stick tongue out & wiggle paws by ears!
+                const localT = t - 1.55
+                const tIn = smoothstep(localT / 0.18)
+                const tOut = smoothstep((1.5 - localT) / 0.18)
+                const tp = Math.min(tIn, tOut)
+                const hop = Math.abs(Math.sin(localT * 9)) * 3.2 * tp
+                cameo.x = mid.x
+                cameo.y = mid.y - hop
+
+                drawCameoHead(ctx, cameo.x, cameo.y, {
+                  scale: 0.84,
+                  tilt: Math.sin(t * 9.5) * 0.16 * tp,
+                  lookX: 0,
+                  lookY: 0,
+                  cheeky: tp > 0.2,
+                  tongueP: tp,
+                  t,
+                  alpha: 1,
+                  walking: true,
+                  walkPhase: cameo.walkPhase,
+                })
+                const wiggle = Math.sin(t * 22) * 0.45 * tp
+                drawPaw(ctx, cameo.x - 21, cameo.y - 3, 0.88, -0.75 - wiggle)
+                drawPaw(ctx, cameo.x + 21, cameo.y - 3, 0.88, 0.75 + wiggle)
+              } else if (t < 3.85) {
+                if (!cameo.exitPortalFired && t >= 3.42) {
+                  cameo.exitPortalFired = true
+                  window.dispatchEvent(
+                    new CustomEvent('erdiha-bg-portal', {
+                      detail: { x: exit.x, y: exit.y, duration: 1.0, power: 0.9 },
+                    })
+                  )
+                }
+                const p = smoothstep((t - 3.05) / 0.8)
+                cameo.x = mid.x + (exit.x - mid.x) * p
+                cameo.walkPhase += dt * 22
+                cameo.y = mid.y + (exit.y - mid.y) * p - Math.abs(Math.sin(cameo.walkPhase)) * 6
+                drawCameoHead(ctx, cameo.x, cameo.y, {
+                  scale: 0.8,
+                  tilt: dir2 * 0.18,
+                  lookX: dir2 * 2.8,
+                  happy: true,
+                  t,
+                  alpha: 1,
+                  walking: true,
+                  walkPhase: cameo.walkPhase,
+                })
+              } else if (t < 4.35) {
+                const p = smoothstep((t - 3.85) / 0.5)
+                const arcY = -Math.sin(p * Math.PI) * 18 + p * 28
+                cameo.x = exit.x
+                cameo.y = exit.y + arcY
+                ctx.save()
+                ctx.beginPath()
+                ctx.arc(exit.x, exit.y - 6, 56 - p * 34, 0, Math.PI * 2)
+                ctx.clip()
+                drawCameoHead(ctx, cameo.x, cameo.y, {
+                  scale: 0.8 * (1 - p * 0.58),
+                  tilt: p * 0.25,
+                  winking: true,
+                  t,
+                  alpha: Math.max(0, 1 - Math.max(0, (p - 0.65) / 0.35)),
+                })
+                ctx.restore()
+              } else {
+                finishCameo(9500 + Math.random() * 10500)
+              }
+            }
+          } else if (cameo.kind === 'letter-heist') {
           const liveRect = cameo.heist?.span?.getBoundingClientRect?.()
           if (!liveRect || liveRect.width < 2) {
             restoreStolenLetter()
-            cameo = null
-            scheduleNext(9000 + Math.random() * 9000)
+            finishCameo(9000 + Math.random() * 9000)
           } else {
             const tx = liveRect.left + liveRect.width / 2
             const ty = liveRect.top + liveRect.height / 2
+            const letterW = cameo.heist.width || 16
+            const sideOffset = Math.max(22, Math.min(34, letterW * 0.55 + 17))
+            const stopX = tx + cameo.fleeDir * sideOffset
+            const approachEnd = 0.88
+            const grabEnd = approachEnd + GRAB_HEIST_DURATION
 
-            if (t < 0.95) {
-              // 1. Sneak-run quickly right up to the letter
-              const p = smoothstep(t / 0.95)
-              cameo.x = cameo.startX + (tx - cameo.startX) * p
+            if (t < approachEnd) {
+              // 1. Sneak-run quickly right up beside the letter
+              const p = smoothstep(t / approachEnd)
+              cameo.x = cameo.startX + (stopX - cameo.startX) * p
               cameo.y = ty + 6 - Math.abs(Math.sin(t * 16)) * 5
               cameo.walkPhase += dt * 16
 
@@ -673,46 +1458,15 @@ export default function MascotCameo({ enabled = true }) {
                 walking: true,
                 walkPhase: cameo.walkPhase,
               })
-            } else if (t < 1.35) {
-              // 2. Grab & yoink the letter, leaving a pale whitish ghostly shadow in its place
-              const grabP = smoothstep((t - 0.95) / 0.4)
-              cameo.x = tx
-              cameo.y = ty + 6 - grabP * 10
-
-              if (!cameo.stolen && t >= 1.12) {
-                cameo.stolen = true
-                applyMissingSilhouette(cameo.heist.span, cameo.heist.color)
-              }
-
-              drawCameoHead(ctx, cameo.x, cameo.y, {
-                scale: 0.8,
-                tilt: Math.sin(t * 28) * 0.12,
-                lookX: 0,
-                lookY: -1.8,
-                happy: cameo.stolen,
-                t,
-                alpha: 1,
-                walking: true,
-                walkPhase: cameo.walkPhase,
-              })
-              drawPaw(ctx, cameo.x - 13, cameo.y - 14 - grabP * 8, 0.86, -0.35)
-              drawPaw(ctx, cameo.x + 13, cameo.y - 14 - grabP * 8, 0.86, 0.35)
-
-              if (cameo.stolen) {
-                ctx.save()
-                ctx.font = cameo.heist.font
-                ctx.fillStyle = cameo.heist.color
-                ctx.textAlign = 'center'
-                ctx.textBaseline = 'middle'
-                ctx.fillText(cameo.heist.char, cameo.x, cameo.y - 26 - grabP * 6)
-                ctx.restore()
-              }
+            } else if (t < grabEnd) {
+              // 2. Reach, grip, tug-tug, pop free & hoist overhead!
+              renderGrabPullHoist(ctx, cameo, particles, tx, ty, cameo.fleeDir, t - approachEnd, t)
             } else {
               // 3. Sprint away fast carrying the stolen letter overhead!
               cameo.x += cameo.fleeDir * 420 * dt
               cameo.walkPhase += dt * 26
               const hop = Math.abs(Math.sin(cameo.walkPhase)) * 7
-              cameo.y = ty + 4 - hop
+              cameo.y = ty + 6 - hop
 
               particleCooldown -= dt
               if (particleCooldown <= 0 && cameo.x > 10 && cameo.x < width - 10) {
@@ -734,11 +1488,10 @@ export default function MascotCameo({ enabled = true }) {
                 (cameo.fleeDir === -1 && cameo.x <= cameo.fleeEndX)
 
               if (done) {
-                cameo = null
+                finishCameo(9500 + Math.random() * 10500)
                 heistRestoreTimer = setTimeout(() => {
                   restoreStolenLetter()
                 }, 2600)
-                scheduleNext(9500 + Math.random() * 10500)
               } else {
                 drawCameoHead(ctx, cameo.x, cameo.y, {
                   scale: 0.78,
@@ -751,18 +1504,19 @@ export default function MascotCameo({ enabled = true }) {
                   walking: true,
                   walkPhase: cameo.walkPhase,
                 })
+                drawStolenLetter(
+                  ctx,
+                  cameo.heist,
+                  cameo.x,
+                  cameo.y - 31,
+                  cameo.fleeDir * 0.14 + Math.sin(cameo.walkPhase) * 0.08,
+                  1,
+                  1,
+                  1,
+                  true
+                )
                 drawPaw(ctx, cameo.x - 11, cameo.y - 20, 0.84, -0.45)
                 drawPaw(ctx, cameo.x + 11, cameo.y - 20, 0.84, 0.45)
-
-                ctx.save()
-                ctx.translate(cameo.x, cameo.y - 31)
-                ctx.rotate(cameo.fleeDir * 0.16 + Math.sin(cameo.walkPhase) * 0.08)
-                ctx.font = cameo.heist.font
-                ctx.fillStyle = cameo.heist.color
-                ctx.textAlign = 'center'
-                ctx.textBaseline = 'middle'
-                ctx.fillText(cameo.heist.char, 0, 0)
-                ctx.restore()
               }
             }
           }
@@ -770,7 +1524,7 @@ export default function MascotCameo({ enabled = true }) {
           const anchorY = 64
           if (t >= cameo.duration) {
             const wasStolen = cameo.stolen
-            cameo = null
+            finishCameo(9500 + Math.random() * 10500)
             if (wasStolen) {
               heistRestoreTimer = setTimeout(() => {
                 restoreStolenLetter()
@@ -778,19 +1532,18 @@ export default function MascotCameo({ enabled = true }) {
             } else {
               restoreStolenLetter()
             }
-            scheduleNext(9500 + Math.random() * 10500)
           } else {
             const liveRect = cameo.stealLetter ? cameo.heist?.span?.getBoundingClientRect?.() : null
-            const anchorX = liveRect ? liveRect.left + liveRect.width / 2 : cameo.x
-            const targetY = liveRect ? liveRect.top + liveRect.height / 2 : cameo.targetY
+            const side = cameo.side || 1
+            const letterW = cameo.heist?.width || 16
+            const sideOffset = Math.max(24, Math.min(34, letterW * 0.55 + 18))
+            const tx = liveRect ? liveRect.left + liveRect.width / 2 : cameo.x
+            const ty = liveRect ? liveRect.top + liveRect.height / 2 : cameo.targetY
+            const anchorX = cameo.stealLetter ? tx + side * sideOffset : cameo.x
+            const targetY = cameo.stealLetter ? ty + 2 : cameo.targetY
             const fullRopeLen = Math.max(110, targetY - anchorY + 26)
 
-            // Phase 1 (0.0–0.72s): Throw & uncoil the rope down from the top first!
-            // Phase 2 (0.72–2.45s): Mascot slowly rappels down the rope
-            // Phase 3 (2.45–4.15s / 3.85s): Either snatches the letter OR scans halfway & aborts
-            // Phase 4 (to duration - 0.55s): Climbs/pulls back up (with struggle wobble if carrying a letter)
-            // Phase 5 (final 0.55s): Rope whips back up out of frame cleanly
-            const ropeThrowEnd = 0.72
+            const ropeThrowEnd = 0.68
             const ropeRetractStart = cameo.duration - 0.55
             let ropeRatio = 1
             if (t < ropeThrowEnd) {
@@ -799,9 +1552,9 @@ export default function MascotCameo({ enabled = true }) {
               ropeRatio = 1 - smoothstep((t - ropeRetractStart) / 0.55)
             }
 
-            const descendStart = 0.78
-            const descendEnd = cameo.stealLetter ? 2.55 : 2.35
-            const ascendStart = cameo.stealLetter ? 3.55 : 3.9
+            const descendStart = 0.72
+            const descendEnd = cameo.stealLetter ? 2.28 : 2.35
+            const ascendStart = cameo.stealLetter ? 3.74 : 3.9
             const ascendEnd = ropeRetractStart - 0.08
 
             let mascotRatio = 0
@@ -811,12 +1564,11 @@ export default function MascotCameo({ enabled = true }) {
               mascotRatio = 1
             } else if (t >= ascendStart && t < ascendEnd) {
               const climbP = (t - ascendStart) / (ascendEnd - ascendStart)
-              // Slight hand-over-hand climbing rhythm when hauling a stolen letter back up
               const climbStep = cameo.stealLetter ? Math.sin(climbP * Math.PI * 6) * 0.028 : 0
               mascotRatio = Math.max(0, 1 - smoothstep(climbP) + climbStep)
             }
 
-            if (cameo.stealLetter && !cameo.stolen && t >= 2.85 && cameo.heist?.span) {
+            if (cameo.stealLetter && !cameo.stolen && t >= 2.62 && cameo.heist?.span) {
               cameo.stolen = true
               applyMissingSilhouette(cameo.heist.span, cameo.heist.color)
             }
@@ -827,32 +1579,40 @@ export default function MascotCameo({ enabled = true }) {
               ctx.rect(0, anchorY, width, height - anchorY)
               ctx.clip()
 
+              // Extra horizontal pull swing while tugging the letter off the heading
+              let tugSwing = 0
+              if (cameo.stealLetter && t >= 2.62 && t < 3.74) {
+                if (t < 3.34) {
+                  tugSwing = side * 9.5 * smoothstep((t - 2.62) / 0.72)
+                } else {
+                  tugSwing = side * 9.5 * (1 - smoothstep((t - 3.34) / 0.4))
+                }
+              }
+
               const ropeTipY = anchorY + fullRopeLen * ropeRatio
               const whipWave =
                 t < ropeThrowEnd + 0.35
                   ? Math.sin(t * 22) * 10 * (1 - Math.min(1, t / (ropeThrowEnd + 0.35)))
-                  : Math.sin(t * 2.8) * 5 * mascotRatio
+                  : Math.sin(t * 2.8) * 4.5 * mascotRatio + tugSwing
 
-              // Draw thrown/hanging rope with wavy uncoil
               ctx.strokeStyle = 'rgba(100, 116, 139, 0.78)'
               ctx.lineWidth = 2.2
               ctx.lineCap = 'round'
               ctx.beginPath()
               ctx.moveTo(anchorX, anchorY - 4)
               ctx.bezierCurveTo(
-                anchorX + whipWave,
+                anchorX + whipWave * 0.6,
                 anchorY + (ropeTipY - anchorY) * 0.35,
-                anchorX - whipWave * 0.7,
+                anchorX + whipWave * 0.85,
                 anchorY + (ropeTipY - anchorY) * 0.72,
-                anchorX + whipWave * 0.35,
+                anchorX + whipWave * 0.55,
                 ropeTipY
               )
               ctx.stroke()
 
-              // Small weighted knot at the bottom of the thrown rope
               ctx.fillStyle = '#475569'
               ctx.beginPath()
-              ctx.arc(anchorX + whipWave * 0.35, ropeTipY, 3.2, 0, Math.PI * 2)
+              ctx.arc(anchorX + whipWave * 0.55, ropeTipY, 3.2, 0, Math.PI * 2)
               ctx.fill()
 
               if (mascotRatio > 0.005) {
@@ -860,7 +1620,7 @@ export default function MascotCameo({ enabled = true }) {
                 const swayX = whipWave * 0.55
                 const headX = anchorX + swayX
 
-                let lookX = 0
+                let lookX = cameo.stealLetter ? -side * 2.6 : 0
                 if (!cameo.stealLetter) {
                   if (t > 2.4 && t <= 3.1) {
                     lookX = -3.4 * smoothstep((t - 2.4) / 0.35)
@@ -872,35 +1632,76 @@ export default function MascotCameo({ enabled = true }) {
                 }
 
                 const climbWobble =
-                  cameo.stolen && t >= ascendStart ? Math.sin(t * 16) * 0.14 : swayX / 110
+                  cameo.stolen && t >= ascendStart
+                    ? Math.sin(t * 16) * 0.14
+                    : swayX / 95
 
                 drawCameoHead(ctx, headX, headY, {
                   scale: 0.84,
                   tilt: climbWobble * (cameo.upsideDown ? -1 : 1),
                   lookX: cameo.upsideDown ? -lookX : lookX,
-                  lookY: cameo.stealLetter && !cameo.stolen ? 1.2 : 0,
+                  lookY: cameo.stealLetter && !cameo.stolen ? 0.5 : 0,
                   shades: true,
                   upsideDown: cameo.upsideDown,
                   t,
                   alpha: 1,
                 })
 
-                // Gripping paws on the rope (alternating hand-over-hand while climbing back up)
                 const pawOffset = t >= ascendStart ? Math.sin(t * 16) * 5 : 0
-                drawPaw(ctx, headX - 8, headY - 21 + pawOffset, 0.84, -0.45)
-                drawPaw(ctx, headX + 8, headY - 15 - pawOffset, 0.84, 0.45)
+                if (!cameo.stealLetter) {
+                  drawPaw(ctx, headX - 8, headY - 21 + pawOffset, 0.84, -0.45)
+                  drawPaw(ctx, headX + 8, headY - 15 - pawOffset, 0.84, 0.45)
+                } else {
+                  // Rope-holding paw stays on the rope; free paw reaches, grabs, tugs, and carries the letter!
+                  const ropePawX = headX + side * 6
+                  const ropePawY = headY - 20 + pawOffset
+                  drawPaw(ctx, ropePawX, ropePawY, 0.84, side * 0.4)
 
-                // Carry the stolen letter while pulling back up the rope!
-                if (cameo.stolen && cameo.heist) {
-                  ctx.save()
-                  ctx.translate(headX + 18, headY + 6)
-                  ctx.rotate(Math.sin(t * 12) * 0.18)
-                  ctx.font = cameo.heist.font
-                  ctx.fillStyle = cameo.heist.color
-                  ctx.textAlign = 'center'
-                  ctx.textBaseline = 'middle'
-                  ctx.fillText(cameo.heist.char, 0, 0)
-                  ctx.restore()
+                  const freeRestX = headX - side * 14
+                  const freeRestY = headY + 4
+
+                  if (t < descendEnd) {
+                    // Rappelling down: both paws on the rope
+                    drawPaw(ctx, headX - side * 6, headY - 14, 0.84, -side * 0.4)
+                  } else if (t < 2.62) {
+                    // Reach across to grip the exact letter
+                    const rp = smoothstep((t - descendEnd) / (2.62 - descendEnd))
+                    const px = (headX - side * 6) + (tx - (headX - side * 6)) * rp
+                    const py = (headY - 14) + (ty - (headY - 14)) * rp
+                    drawPaw(ctx, px, py, 0.85, -side * 0.35)
+                  } else if (t < 3.34) {
+                    // Tug & strain the letter off the heading!
+                    const tp = smoothstep((t - 2.62) / (3.34 - 2.62))
+                    const tremor = Math.sin(t * 56) * 0.85 * tp
+                    const lx = tx + side * (9.5 * tp) + tremor
+                    const ly = ty - tp * 1.5
+                    const lAngle = side * (0.22 * tp)
+                    drawStolenLetter(ctx, cameo.heist, lx, ly, lAngle, 1 + 0.06 * tp, 1 - 0.04 * tp, 1, tp > 0.15)
+                    drawPaw(ctx, lx + side * 4, ly + 2, 0.85, lAngle - side * 0.3)
+                  } else if (t < ascendStart) {
+                    // POP free & tuck smoothly into the mascot's side grasp!
+                    if (!cameo.popped) {
+                      cameo.popped = true
+                      spawnPopSparks(particles, tx, ty, 6)
+                    }
+                    const tuckP = smoothstep((t - 3.34) / (ascendStart - 3.34))
+                    const startLX = tx + side * 9.5
+                    const startLY = ty - 1.5
+                    const endLX = freeRestX - side * 4
+                    const endLY = freeRestY + 2
+                    const lx = startLX + (endLX - startLX) * tuckP
+                    const ly = startLY + (endLY - startLY) * tuckP - Math.sin(tuckP * Math.PI) * 6
+                    const lAngle = side * 0.22 * (1 - tuckP) + Math.sin(t * 10) * 0.08 * tuckP
+                    drawStolenLetter(ctx, cameo.heist, lx, ly, lAngle, 1, 1, 1, true)
+                    drawPaw(ctx, lx + side * 4, ly + 2, 0.85, -side * 0.3)
+                  } else if (cameo.stolen && cameo.heist) {
+                    // Climb back up carrying the stolen letter cleanly in the free paw!
+                    const lx = freeRestX - side * 4
+                    const ly = freeRestY + 2
+                    const lAngle = Math.sin(t * 12) * 0.16
+                    drawStolenLetter(ctx, cameo.heist, lx, ly, lAngle, 1, 1, 1, true)
+                    drawPaw(ctx, lx + side * 4, ly + 2, 0.85, -side * 0.3)
+                  }
                 }
               }
 
@@ -909,8 +1710,7 @@ export default function MascotCameo({ enabled = true }) {
           }
         } else if (cameo.kind === 'corner-peek') {
           if (t >= cameo.duration) {
-            cameo = null
-            scheduleNext(9500 + Math.random() * 10500)
+            finishCameo(9500 + Math.random() * 10500)
           } else {
             const side = cameo.side
             const edgeX = side === 1 ? width : 0
@@ -966,8 +1766,7 @@ export default function MascotCameo({ enabled = true }) {
             (cameo.dir === -1 && cameo.x <= cameo.endX)
 
           if (done) {
-            cameo = null
-            scheduleNext(10000 + Math.random() * 11000)
+            finishCameo(10000 + Math.random() * 11000)
           } else {
             const bob = Math.sin(t * 6.5) * 6
             const y = cameo.baseY + bob
@@ -1001,8 +1800,7 @@ export default function MascotCameo({ enabled = true }) {
         } else if (cameo.kind === 'card-pullup') {
           const r = cameo.target?.getBoundingClientRect?.()
           if (t >= cameo.duration || !r || r.top < 70 || r.top > height - 40) {
-            cameo = null
-            scheduleNext(9500 + Math.random() * 10500)
+            finishCameo(9500 + Math.random() * 10500)
           } else {
             const edgeY = r.top
             const cx = r.left + r.width * cameo.offsetRatio
@@ -1066,8 +1864,7 @@ export default function MascotCameo({ enabled = true }) {
         } else if (cameo.kind === 'card-side') {
           const r = cameo.target?.getBoundingClientRect?.()
           if (t >= cameo.duration || !r || r.top > height - 60 || r.bottom < 80) {
-            cameo = null
-            scheduleNext(9500 + Math.random() * 10500)
+            finishCameo(9500 + Math.random() * 10500)
           } else {
             const side = cameo.side
             const edgeX = side === 1 ? r.right : r.left
@@ -1112,8 +1909,7 @@ export default function MascotCameo({ enabled = true }) {
           }
         } else if (cameo.kind === 'bottom-spy') {
           if (t >= cameo.duration) {
-            cameo = null
-            scheduleNext(9500 + Math.random() * 10500)
+            finishCameo(9500 + Math.random() * 10500)
           } else {
             const edgeY = height
             const gripIn = smoothstep(t / 0.35)
@@ -1177,8 +1973,7 @@ export default function MascotCameo({ enabled = true }) {
             (cameo.dir === -1 && cameo.x <= cameo.endX)
 
           if (done) {
-            cameo = null
-            scheduleNext(10500 + Math.random() * 10500)
+            finishCameo(10500 + Math.random() * 10500)
           } else {
             const bounce = isPausing ? 0 : Math.abs(Math.sin(cameo.walkPhase)) * 4.5
             const y = height - 30 - bounce
@@ -1214,6 +2009,9 @@ export default function MascotCameo({ enabled = true }) {
             })
           }
         }
+        }
+      } else {
+        setCameoVisibleFlag(false)
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -1225,6 +2023,10 @@ export default function MascotCameo({ enabled = true }) {
         }
         p.x += p.vx * dt + (p.kind === 'note' ? Math.sin(p.age * 6) * 0.35 : 0)
         p.y += p.vy * dt
+        if (p.kind === 'spark') {
+          p.vx *= Math.pow(0.88, dt * 60)
+          p.vy += 120 * dt
+        }
         const ratio = p.age / p.life
 
         ctx.save()
@@ -1233,6 +2035,12 @@ export default function MascotCameo({ enabled = true }) {
           ctx.font = '600 13px ui-monospace, SFMono-Regular, monospace'
           ctx.fillStyle = '#f89808'
           ctx.fillText(p.glyph, p.x, p.y)
+        } else if (p.kind === 'spark') {
+          ctx.globalAlpha = Math.max(0, 1 - ratio)
+          ctx.fillStyle = ratio < 0.45 ? '#fffbeb' : '#fbbf24'
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, Math.max(0.4, p.r * (1 - ratio * 0.65)), 0, Math.PI * 2)
+          ctx.fill()
         } else {
           ctx.globalAlpha = (1 - ratio) * 0.65
           ctx.fillStyle = ratio < 0.4 ? '#fbbf24' : '#f89808'
@@ -1246,33 +2054,81 @@ export default function MascotCameo({ enabled = true }) {
       if (cameo || particles.length > 0) {
         rafId = requestAnimationFrame(tick)
       } else {
+        setCameoVisibleFlag(false)
         ctx.clearRect(0, 0, width, height)
         rafId = null
       }
     }
 
+    const onSummon = () => {
+      summonedByClick = true
+      if (timerId) {
+        clearTimeout(timerId)
+        timerId = null
+      }
+      if (!cameo) return
+      wasInterruptedByClick = true
+      restoreStolenLetter()
+      if (cameo.kind === 'bg-rip-taunt-proxy') {
+        // InteractiveGridCanvas is already ducking this mascot directly
+        finishCameo()
+        return
+      }
+      if (!cameo.retreating) {
+        if (lastMascotPos) {
+          spawnPopSparks(particles, lastMascotPos.x, lastMascotPos.y, 5)
+        }
+        cameo.retreating = true
+        cameo.retreatAge = 0
+        if (!rafId) {
+          lastTime = performance.now()
+          rafId = requestAnimationFrame(tick)
+        }
+      }
+    }
+
+    const onRelease = () => {
+      summonedByClick = false
+      if (!pausedForCrumble && enabledRef.current && !cameo) {
+        const delay = wasInterruptedByClick
+          ? 2400 + Math.random() * 2200
+          : 4200 + Math.random() * 4800
+        wasInterruptedByClick = false
+        scheduleNext(delay)
+      }
+    }
+
     const onCrumble = () => {
       pausedForCrumble = true
-      cameo = null
+      finishCameo()
       particles = []
       restoreStolenLetter()
       ctx.clearRect(0, 0, width, height)
     }
     const onCrumbleFix = () => {
       pausedForCrumble = false
+      if (!summonedByClick) {
+        scheduleNext(5000)
+      }
     }
 
     resize()
-    scheduleNext(4000)
+    scheduleNext(3600)
     window.addEventListener('resize', resize)
+    window.addEventListener('erdiha-mascot-summon', onSummon)
+    window.addEventListener('erdiha-mascot-release', onRelease)
     window.addEventListener('erdiha-crumble', onCrumble)
     window.addEventListener('erdiha-crumble-fix', onCrumbleFix)
 
     return () => {
+      lastMascotPos = null
+      setCameoVisibleFlag(false)
       if (timerId) clearTimeout(timerId)
       if (rafId) cancelAnimationFrame(rafId)
       restoreStolenLetter()
       window.removeEventListener('resize', resize)
+      window.removeEventListener('erdiha-mascot-summon', onSummon)
+      window.removeEventListener('erdiha-mascot-release', onRelease)
       window.removeEventListener('erdiha-crumble', onCrumble)
       window.removeEventListener('erdiha-crumble-fix', onCrumbleFix)
     }
