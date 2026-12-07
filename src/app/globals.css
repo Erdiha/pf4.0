@@ -9,7 +9,8 @@
   --ink: #171717;
   --ink-muted: #57534e;
   --hairline: rgba(23, 23, 23, 0.09);
-  --accent: #d96b08;
+  /* #b45309 keeps orange text and buttons at WCAG AA contrast on paper and white */
+  --accent: #b45309;
   --accent-soft: rgba(248, 152, 8, 0.12);
   --emerald: #10b981;
   --grid-dot: rgba(23, 23, 23, 0.07);
@@ -113,5 +114,20 @@ html.dark[data-ripple-active='true'] .ripple-shield {
   a,
   button {
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

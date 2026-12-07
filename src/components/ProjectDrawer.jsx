@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   IconX,
@@ -16,6 +16,7 @@ import ProjectPreviewGraphic from './ProjectPreviewGraphic'
 
 export default function ProjectDrawer({ project, onClose }) {
   const [showVideo, setShowVideo] = useState(false)
+  const closeRef = useRef(null)
 
   useEffect(() => {
     setShowVideo(false)
@@ -24,14 +25,20 @@ export default function ProjectDrawer({ project, onClose }) {
   useEffect(() => {
     if (!project) return
     const prevHtmlOverflow = document.documentElement.style.overflow
+    const prevFocus = document.activeElement
     document.documentElement.style.overflow = 'hidden'
+    const focusTimer = setTimeout(() => closeRef.current?.focus({ preventScroll: true }), 30)
     const onKey = (e) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => {
+      clearTimeout(focusTimer)
       document.documentElement.style.overflow = prevHtmlOverflow
       window.removeEventListener('keydown', onKey)
+      if (prevFocus && typeof prevFocus.focus === 'function') {
+        prevFocus.focus({ preventScroll: true })
+      }
     }
   }, [project, onClose])
 
@@ -95,6 +102,7 @@ export default function ProjectDrawer({ project, onClose }) {
                   </button>
                 )}
                 <button
+                  ref={closeRef}
                   type="button"
                   onClick={onClose}
                   aria-label="Close project details"

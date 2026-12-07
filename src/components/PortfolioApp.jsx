@@ -142,10 +142,8 @@ export default function PortfolioApp() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    const saved = window.localStorage.getItem('erdiha-theme')
-    if (saved === 'dark') {
+    if (document.documentElement.classList.contains('dark')) {
       setDarkMode(true)
-      document.documentElement.classList.add('dark')
     }
     const savedMotion = window.localStorage.getItem('erdiha-motion')
     if (savedMotion === 'off') {
@@ -400,7 +398,7 @@ export default function PortfolioApp() {
         {/* Top Navigation */}
         <header
           style={{
-            backgroundColor: darkMode ? 'rgba(9, 9, 11, 0.94)' : 'rgba(248, 247, 244, 0.94)',
+            backgroundColor: 'color-mix(in srgb, var(--paper) 94%, transparent)',
           }}
           className="sticky top-0 z-40 backdrop-blur-xl border-b border-[var(--hairline)]"
         >
@@ -418,8 +416,8 @@ export default function PortfolioApp() {
                   handleNavClick('top')
                 }
               }}
-              title="Erdi Haciogullari"
-              className="group text-left min-w-0 focus:outline-none"
+              title="Back to top"
+              className="group text-left min-w-0 rounded-lg"
             >
               <div className="font-display font-bold text-[15px] sm:text-base tracking-[-0.02em] leading-tight text-[var(--ink)] truncate">
                 {PROFILE.name}
@@ -433,7 +431,10 @@ export default function PortfolioApp() {
               </div>
             </button>
 
-            <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-[var(--ink-muted)]">
+            <nav
+              aria-label="Primary"
+              className="hidden md:flex items-center gap-1 text-sm font-medium text-[var(--ink-muted)]"
+            >
               {[
                 { id: 'top', label: 'Home', href: '#top' },
                 { id: 'builds', label: 'Builds', href: '#builds' },
@@ -447,7 +448,8 @@ export default function PortfolioApp() {
                     key={link.href}
                     href={link.href}
                     onClick={(e) => handleNavClick(link.id, e)}
-                    className={`px-3.5 py-1.5 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 ${
+                    aria-current={active ? 'location' : undefined}
+                    className={`px-3.5 py-1.5 rounded-full transition-colors ${
                       active
                         ? 'bg-[var(--surface-muted)] text-[var(--ink)]'
                         : 'hover:bg-[var(--surface-muted)]/60 hover:text-[var(--ink)]'
@@ -463,19 +465,20 @@ export default function PortfolioApp() {
               <button
                 type="button"
                 onClick={() => setCmdOpen(true)}
-                aria-label="Open command menu"
+                aria-keyshortcuts="Meta+K Control+K"
+                title="Open command menu"
                 className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[var(--hairline)] bg-[var(--surface)] text-xs font-mono text-[var(--ink-muted)] hover:text-[var(--ink)] hover:border-[var(--ink)]/30 transition"
               >
-                <IconCommand className="w-3.5 h-3.5" />
-                <kbd className="text-[10px]">⌘K</kbd>
+                <span className="sr-only">Open command menu</span>
+                <IconCommand aria-hidden="true" className="w-3.5 h-3.5" />
+                <kbd aria-hidden="true" className="text-[11px]">⌘K</kbd>
               </button>
 
               <div className="relative">
                 <button
                   type="button"
                   onClick={toggleAnimations}
-                  aria-pressed={!animationsEnabled}
-                  aria-label={animationsEnabled ? 'Turn off animations' : 'Turn on animations'}
+                  aria-pressed={animationsEnabled}
                   title={animationsEnabled ? 'Turn off animations' : 'Turn on animations'}
                   className={`h-9 px-2.5 rounded-xl border text-[11px] font-mono inline-flex items-center gap-1.5 transition ${
                     animationsEnabled
@@ -488,8 +491,13 @@ export default function PortfolioApp() {
                       animationsEnabled ? 'bg-[var(--emerald)]' : 'bg-[var(--ink-muted)]/50'
                     }`}
                   />
-                  <span className="hidden sm:inline">{animationsEnabled ? 'Motion' : 'Static'}</span>
-                  <span className="sm:hidden">{animationsEnabled ? 'FX' : 'Off'}</span>
+                  <span className="sr-only">Animations</span>
+                  <span aria-hidden="true" className="hidden sm:inline">
+                    {animationsEnabled ? 'Motion' : 'Static'}
+                  </span>
+                  <span aria-hidden="true" className="sm:hidden">
+                    {animationsEnabled ? 'FX' : 'Off'}
+                  </span>
                 </button>
 
                 <AnimatePresence>
@@ -512,7 +520,7 @@ export default function PortfolioApp() {
                         type="button"
                         onClick={dismissMotionTip}
                         aria-label="Dismiss hint"
-                        className="ml-0.5 text-[var(--ink-muted)] hover:text-[var(--ink)] leading-none text-sm transition"
+                        className="ml-0.5 -my-1 h-6 w-6 inline-flex items-center justify-center rounded-md text-[var(--ink-muted)] hover:text-[var(--ink)] leading-none text-sm transition"
                       >
                         ×
                       </button>
@@ -524,7 +532,7 @@ export default function PortfolioApp() {
               <button
                 type="button"
                 onClick={toggleDark}
-                aria-label="Toggle light or dark theme"
+                aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
                 className="h-9 w-9 rounded-xl border border-[var(--hairline)] bg-[var(--surface)] flex items-center justify-center text-[var(--ink)] hover:bg-[var(--surface-muted)] transition"
               >
                 {darkMode ? <IconSun className="w-4 h-4" /> : <IconMoon className="w-4 h-4" />}
@@ -564,8 +572,8 @@ export default function PortfolioApp() {
 
               <div className="w-full space-y-8 sm:space-y-10 ripple-shield">
                 <div className="space-y-5 sm:space-y-6">
-                  <div className="inline-flex items-center justify-center gap-2 text-xs font-mono font-semibold text-[var(--accent)] uppercase tracking-wider">
-                    <IconSparkles className="w-3.5 h-3.5 shrink-0" />
+                  <div className="inline-flex items-center justify-center gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[var(--accent)] uppercase tracking-wider text-balance">
+                    <IconSparkles aria-hidden="true" className="hidden sm:block w-3.5 h-3.5 shrink-0" />
                     <span>{lens.eyebrow}</span>
                   </div>
 
@@ -678,6 +686,7 @@ export default function PortfolioApp() {
                       key={cat}
                       type="button"
                       onClick={() => setActiveCategory(cat)}
+                      aria-pressed={active}
                       className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors ${
                         active
                           ? 'bg-[var(--ink)] text-[var(--paper)] border-[var(--ink)]'
@@ -719,7 +728,8 @@ export default function PortfolioApp() {
                           {spotlightProject.image ? (
                             <img
                               src={spotlightProject.image}
-                              alt={spotlightProject.title}
+                              alt={`${spotlightProject.title} screenshot`}
+                              decoding="async"
                               className="h-full w-full object-cover object-top"
                             />
                           ) : (
@@ -732,7 +742,7 @@ export default function PortfolioApp() {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            aria-label={`Open ${spotlightProject.title}`}
+                            aria-label={`Live site: ${spotlightProject.title} (opens in new tab)`}
                             className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/15 text-white text-[11px] font-mono font-medium hover:bg-slate-900 transition-colors"
                           >
                             <span>Live</span>
@@ -744,13 +754,13 @@ export default function PortfolioApp() {
 
                     <div className="lg:col-span-5 p-6 sm:p-8 lg:pl-5 lg:pr-9 flex flex-col justify-between gap-6">
                       <div className="space-y-4">
-                        <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--ink-muted)]">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-mono text-[var(--ink-muted)]">
                           <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                           <span className="text-[var(--accent)] font-semibold uppercase tracking-wider">
                             {spotlightProject.badge}
                           </span>
-                          <span>·</span>
-                          <span>{spotlightProject.year}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="whitespace-nowrap">{spotlightProject.year}</span>
                         </div>
 
                         <div className="space-y-2">
@@ -779,10 +789,17 @@ export default function PortfolioApp() {
                         <span className="text-[11px] font-mono text-[var(--ink-muted)] truncate">
                           {spotlightProject.stack.slice(0, 4).join(' · ')}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setSelectedProject(spotlightProject)
+                          }}
+                          className="inline-flex items-center gap-1 py-2 -my-2 px-1 -mx-1 rounded-lg text-xs sm:text-sm font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors shrink-0"
+                        >
                           <span>Case study</span>
-                          <IconArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        </span>
+                          <IconArrowUpRight aria-hidden="true" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -801,7 +818,9 @@ export default function PortfolioApp() {
                             {project.image ? (
                               <img
                                 src={project.image}
-                                alt={project.title}
+                                alt={`${project.title} screenshot`}
+                                loading="lazy"
+                                decoding="async"
                                 className="h-full w-full object-cover object-top"
                               />
                             ) : (
@@ -814,7 +833,7 @@ export default function PortfolioApp() {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              aria-label={`Open ${project.title}`}
+                              aria-label={`Live site: ${project.title} (opens in new tab)`}
                               className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/15 text-white text-[11px] font-mono font-medium hover:bg-slate-900 transition-colors"
                             >
                               <span>Live</span>
@@ -866,7 +885,8 @@ export default function PortfolioApp() {
                             <button
                               type="button"
                               onClick={() => setSelectedProject(project)}
-                              className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                              aria-label={`Details: ${project.title}`}
+                              className="py-2 -my-2 px-1 -mx-1 rounded-lg text-xs font-semibold text-[var(--accent)] hover:underline"
                             >
                               Details →
                             </button>
@@ -984,12 +1004,18 @@ export default function PortfolioApp() {
                       <button
                         type="button"
                         onClick={() => toggleRole(exp.id)}
+                        aria-expanded={isOpen}
+                        aria-controls={`role-${exp.id}`}
                         className="w-full text-left p-5 sm:p-7 flex items-start justify-between gap-4 hover:bg-[var(--surface-muted)]/35 transition-colors"
                       >
                         <div className="space-y-1.5 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                            <span className="text-[var(--accent)] font-semibold">{exp.period}</span>
-                            <span className="text-[var(--ink-muted)]">·</span>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-mono">
+                            <span className="text-[var(--accent)] font-semibold whitespace-nowrap">
+                              {exp.period}
+                            </span>
+                            <span aria-hidden="true" className="hidden sm:inline text-[var(--ink-muted)]">
+                              ·
+                            </span>
                             <span className="text-[var(--ink-muted)]">{exp.tag}</span>
                           </div>
                           <h3 className="font-display text-lg sm:text-xl font-bold text-[var(--ink)]">
@@ -1014,6 +1040,7 @@ export default function PortfolioApp() {
                       <AnimatePresence initial={false}>
                         {isOpen && (
                           <motion.div
+                            id={`role-${exp.id}`}
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
@@ -1048,7 +1075,7 @@ export default function PortfolioApp() {
                                     href={exp.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+                                    className="inline-flex items-center gap-1 py-2 -my-2 px-1 -mx-1 rounded-lg text-xs font-semibold text-[var(--accent)] hover:underline"
                                   >
                                     <span>Visit site</span>
                                     <IconArrowUpRight className="w-3.5 h-3.5" />
@@ -1092,6 +1119,7 @@ export default function PortfolioApp() {
                     key={item.step}
                     type="button"
                     onClick={() => setWorkflowIdx(idx)}
+                    aria-pressed={active}
                     className={`text-left rounded-2xl border p-4 sm:p-5 transition-colors ${
                       active
                         ? 'border-[var(--accent)] bg-[var(--surface)] shadow-sm'
@@ -1196,7 +1224,7 @@ export default function PortfolioApp() {
               {EDUCATION.map((edu) => (
                 <div
                   key={edu.school}
-                  className="lg:col-span-5 rounded-3xl border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-7 space-y-2.5"
+                  className="lg:col-span-4 rounded-3xl border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-7 space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs font-mono text-[var(--accent)] font-semibold">
                     <span className="inline-flex items-center gap-1.5">
@@ -1213,9 +1241,9 @@ export default function PortfolioApp() {
                 </div>
               ))}
 
-              <div className="md:col-span-2 lg:col-span-2 rounded-3xl border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-7 flex flex-col justify-between gap-4">
+              <div className="md:col-span-2 lg:col-span-4 rounded-3xl border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-7 flex flex-col justify-between gap-4">
                 <div className="text-xs font-mono text-[var(--accent)] font-semibold">LANGUAGES</div>
-                <div className="grid grid-cols-3 lg:grid-cols-1 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   {PROFILE.languages.map((lang) => (
                     <div
                       key={lang}
@@ -1235,7 +1263,7 @@ export default function PortfolioApp() {
           {/* SCREEN 7: CONTACT */}
           <section
             id="contact"
-            className="md:min-h-[calc(100svh-4rem)] flex flex-col justify-center py-14 sm:py-16 border-t border-[var(--hairline)] scroll-mt-16"
+            className="flex flex-col justify-center py-14 sm:py-16 border-t border-[var(--hairline)] scroll-mt-16"
           >
             <div className="rounded-3xl border border-[var(--hairline)] bg-[#141417] dark:bg-[#16161a] text-[#f5f5f4] p-7 sm:p-12">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -1290,7 +1318,7 @@ export default function PortfolioApp() {
                     href={PROFILE.hacigroup}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:opacity-100 underline"
+                    className="inline-block py-1.5 hover:opacity-100 underline"
                   >
                     hacigroup.org
                   </a>
@@ -1298,7 +1326,7 @@ export default function PortfolioApp() {
                     href="https://nelaride.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:opacity-100 underline"
+                    className="inline-block py-1.5 hover:opacity-100 underline"
                   >
                     nelaride.com
                   </a>
@@ -1306,7 +1334,7 @@ export default function PortfolioApp() {
                     href="https://www.thehandyhack.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:opacity-100 underline"
+                    className="inline-block py-1.5 hover:opacity-100 underline"
                   >
                     www.thehandyhack.com
                   </a>
@@ -1314,7 +1342,7 @@ export default function PortfolioApp() {
                     href="https://whenly.org"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:opacity-100 underline"
+                    className="inline-block py-1.5 hover:opacity-100 underline"
                   >
                     whenly.org
                   </a>
@@ -1344,7 +1372,7 @@ export default function PortfolioApp() {
                   key={item.id}
                   href={item.href}
                   onClick={(e) => handleNavClick(item.id, e)}
-                  aria-current={active ? 'page' : undefined}
+                  aria-current={active ? 'location' : undefined}
                   className={`relative flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-colors focus:outline-none ${
                     active
                       ? 'text-[var(--paper)]'

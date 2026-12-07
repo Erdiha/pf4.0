@@ -26,7 +26,7 @@ export const metadata = {
   metadataBase: new URL('https://erdiha.com'),
   title: 'Erdi Haciogullari — Full-Stack Software Engineer & Product Lead',
   description:
-    'UCLA Computer Science engineer in Los Angeles building full-stack web and mobile products. Founder & Lead Engineer at HaciGroup (NELA Ride, The HandyHack, Whenly) and Software Engineer at GraphAcademy.',
+    'UCLA Computer Science engineer in Los Angeles building full-stack web and mobile products. Founder & Lead Software Engineer at HaciGroup (NELA Ride, The HandyHack, Whenly).',
   keywords: [
     'Erdi Haciogullari',
     'Full-Stack Software Engineer',
@@ -54,12 +54,21 @@ export const metadata = {
     siteName: 'Erdi Haciogullari',
     locale: 'en_US',
     type: 'website',
+    images: [
+      {
+        url: '/og.png',
+        width: 1200,
+        height: 630,
+        alt: 'Erdi Haciogullari — Full-Stack Software Engineer in Los Angeles',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Erdi Haciogullari — Full-Stack Software Engineer',
     description:
       'UCLA CS full-stack engineer and team lead in Los Angeles building live web and mobile products.',
+    images: ['/og.png'],
   },
   robots: {
     index: true,
@@ -107,10 +116,7 @@ export default function RootLayout({ children }) {
       'https://www.linkedin.com/in/erdi-haciogullari-919246222/',
       'https://hacigroup.org',
     ],
-    worksFor: [
-      { '@type': 'Organization', name: 'HaciGroup' },
-      { '@type': 'Organization', name: 'GraphAcademy Incorporation' },
-    ],
+    worksFor: [{ '@type': 'Organization', name: 'HaciGroup' }],
   }
 
   return (
@@ -123,6 +129,11 @@ export default function RootLayout({ children }) {
         <meta
           name="google-site-verification"
           content="J9in9D_6tAETh4y9a0pS7xxdflFDDyNCO_TXI2N_YhQ"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('erdiha-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`,
+          }}
         />
         <script
           type="application/ld+json"
