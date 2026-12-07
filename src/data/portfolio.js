@@ -26,10 +26,10 @@ export const HIRING_LENSES = {
     subheadline:
       'Building production web and mobile applications with React, Next.js, TypeScript, Node.js, and Python, backed by hands-on project leadership, mentoring, and code review.',
     highlights: [
-      { value: 'UCLA ’22', label: 'B.S. in Computer Science' },
+      { value: '3 Products', label: 'Rideshare · Marketplace · Browser tools' },
       { value: 'NELA Ride', label: 'Mobile, Web, Admin & Live Backend' },
       { value: '17 Interns', label: '5–6 active at a time over 1.5 yrs' },
-      { value: '3 Languages', label: 'English · Turkish · Kurdish' },
+      { value: '15 Modules', label: 'NELA Ride operations portal' },
     ],
     focusSkills: ['React', 'Next.js', 'TypeScript', 'Node.js', 'Python', 'Product Management'],
   },
@@ -326,9 +326,7 @@ export const SKILL_GROUPS = [
       'Next.js',
       'React Native',
       'Flutter',
-      'HTML5 / CSS3',
       'Tailwind CSS',
-      'jQuery',
     ],
   },
   {

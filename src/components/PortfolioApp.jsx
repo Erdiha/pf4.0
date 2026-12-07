@@ -15,7 +15,6 @@ import {
   IconMoon,
   IconSparkles,
   IconSun,
-  IconTerminal2,
   IconWorld,
   IconBriefcase,
   IconLayoutGrid,
@@ -25,7 +24,6 @@ import {
 import {
   PROFILE,
   HIRING_LENSES,
-  AI_WORKFLOW_STAGES as WORKFLOW_STAGES,
   EXPERIENCE,
   SKILL_GROUPS,
   EDUCATION,
@@ -40,6 +38,9 @@ import CrumbleEasterEgg from './CrumbleEasterEgg'
 import MascotCameo from './MascotCameo'
 
 const PROJECTS = FEATURED_PROJECTS
+const MAIN_EXPERIENCE_IDS = ['hacigroup', 'graphacademy']
+const MAIN_EXPERIENCE = EXPERIENCE.filter((e) => MAIN_EXPERIENCE_IDS.includes(e.id))
+const EARLIER_EXPERIENCE = EXPERIENCE.filter((e) => !MAIN_EXPERIENCE_IDS.includes(e.id))
 
 const BOARD_MESSAGES = [
   'OPEN TO LA ROLES',
@@ -67,7 +68,6 @@ export default function PortfolioApp() {
   const [darkMode, setDarkMode] = useState(false)
   const [animationsEnabled, setAnimationsEnabled] = useState(true)
   const [showMotionTip, setShowMotionTip] = useState(false)
-  const [workflowIdx, setWorkflowIdx] = useState(0)
   const [activeSection, setActiveSection] = useState('top')
   const [expandedRoles, setExpandedRoles] = useState({ hacigroup: true })
   const [selectedProject, setSelectedProject] = useState(null)
@@ -346,7 +346,6 @@ export default function PortfolioApp() {
   }, [showToast])
 
   const lens = HERO_LENS
-  const stage = WORKFLOW_STAGES[workflowIdx]
 
   const visibleProjects = PROJECTS
   const hasSpotlight = visibleProjects.length > 1 && visibleProjects[0]?.id === 'nela-ride'
@@ -363,7 +362,7 @@ export default function PortfolioApp() {
         <InteractiveGridCanvas darkMode={darkMode} enabled={animationsEnabled} />
         <MascotCameo enabled={animationsEnabled} />
         <CrumbleEasterEgg
-          animationsEnabled={animationsEnabled}
+          animationsEnabled={animationsEnabled && arcadeMode}
           onRestored={() => showToast("All fixed — please don't do that again.")}
         />
         <div
@@ -914,7 +913,7 @@ export default function PortfolioApp() {
               </div>
 
               <div className="lg:col-span-8 space-y-4">
-                {EXPERIENCE.map((exp) => {
+                {MAIN_EXPERIENCE.map((exp) => {
                   const isOpen = !!expandedRoles[exp.id]
                   return (
                     <div
@@ -1009,96 +1008,30 @@ export default function PortfolioApp() {
                     </div>
                   )
                 })}
-              </div>
-            </div>
-          </section>
 
-          {/* SCREEN 5: HOW I BUILD */}
-          <section
-            id="workflow"
-            className="py-16 sm:py-20 border-t border-[var(--hairline)] scroll-mt-16"
-          >
-            <div className="max-w-2xl space-y-2 mb-10 ripple-shield">
-              <div className="text-xs font-mono uppercase tracking-wider text-[var(--accent)] font-semibold">
-                03 / How I Build
-              </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink)]">
-                Fast iteration, backed by engineering judgment.
-              </h2>
-              <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
-                Turning product specs into reliable, shipped software with UCLA CS fundamentals and
-                hands-on engineering.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-5">
-              {WORKFLOW_STAGES.map((item, idx) => {
-                const active = idx === workflowIdx
-                return (
-                  <button
-                    key={item.step}
-                    type="button"
-                    onClick={() => setWorkflowIdx(idx)}
-                    aria-pressed={active}
-                    className={`text-left rounded-2xl border p-4 sm:p-5 transition-colors ${
-                      active
-                        ? 'border-[var(--accent)] bg-[var(--surface)] shadow-sm'
-                        : 'border-[var(--hairline)] bg-white/75 dark:bg-[#121215]/75 hover:bg-[var(--surface)]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`text-xs font-mono font-semibold ${
-                          active ? 'text-[var(--accent)]' : 'text-[var(--ink-muted)]'
-                        }`}
-                      >
-                        {item.step}
-                      </span>
-                      {active && <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />}
-                    </div>
-                    <div className="font-display font-bold text-sm sm:text-base text-[var(--ink)] mt-2">
-                      {item.title}
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-
-            <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-9 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[var(--accent)]">
-                  <IconTerminal2 className="w-4 h-4" />
-                  <span>STAGE {stage.step} / 04</span>
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {stage.tools.map((t) => (
-                    <span
-                      key={t}
-                      className="px-2.5 py-1 rounded-lg bg-[var(--surface-muted)] border border-[var(--hairline)] text-xs font-mono text-[var(--ink)]"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="max-w-3xl space-y-2.5">
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink)]">
-                  {stage.title} —{' '}
-                  <span className="text-[var(--ink-muted)] font-medium">{stage.subtitle}</span>
-                </h3>
-                <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
-                  {stage.summary}
-                </p>
-              </div>
-
-              <div className="rounded-2xl bg-[var(--accent-soft)] border border-[var(--accent)]/25 p-4 sm:p-5">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent)] font-semibold mb-1">
-                  Shipped Example
-                </div>
-                <p className="text-sm sm:text-[15px] text-[var(--ink)] leading-relaxed">
-                  {stage.realProof}
-                </p>
+                {EARLIER_EXPERIENCE.length > 0 && (
+                  <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--surface)] p-5 sm:p-7">
+                    <h3 className="text-xs font-mono uppercase tracking-wider text-[var(--ink-muted)] font-semibold mb-3">
+                      Earlier roles
+                    </h3>
+                    <ul className="divide-y divide-[var(--hairline)]">
+                      {EARLIER_EXPERIENCE.map((exp) => (
+                        <li
+                          key={exp.id}
+                          className="py-3 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-4 gap-y-0.5"
+                        >
+                          <span className="text-sm sm:text-[15px] text-[var(--ink)]">
+                            <span className="font-semibold">{exp.role}</span>
+                            <span className="text-[var(--ink-muted)]"> · {exp.company}</span>
+                          </span>
+                          <span className="text-xs font-mono text-[var(--ink-muted)] whitespace-nowrap">
+                            {exp.period}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             </div>
           </section>
@@ -1110,7 +1043,7 @@ export default function PortfolioApp() {
           >
             <div className="max-w-2xl space-y-2 ripple-shield">
               <div className="text-xs font-mono uppercase tracking-wider text-[var(--accent)] font-semibold">
-                04 / Technical Stack &amp; Credentials
+                03 / Technical Stack &amp; Credentials
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink)]">
                 Core technologies &amp; engineering stack.
