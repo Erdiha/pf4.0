@@ -469,9 +469,9 @@ export default function PortfolioApp() {
 
         <main className="max-w-7xl 2xl:max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
           {/* SCREEN 1: HERO */}
-          <section className="md:min-h-[calc(100svh-4rem)] flex flex-col justify-center py-10 sm:py-12">
-            <div className="max-w-4xl 2xl:max-w-5xl mx-auto text-center flex flex-col items-center">
-              <div data-crumble-block="true" className="hidden md:inline-block mb-7">
+          <section className="md:min-h-[calc(100svh-4rem)] flex flex-col justify-between py-10 sm:py-12 md:py-10 lg:py-12">
+            <div className="my-auto py-4 md:py-6 max-w-4xl 2xl:max-w-5xl mx-auto text-center flex flex-col items-center">
+              <div data-crumble-block="true" className="hidden md:inline-block mb-9 lg:mb-11">
                 <SplitFlapBoard
                   label="LIVE"
                   columns={20}
@@ -486,14 +486,14 @@ export default function PortfolioApp() {
                 />
               </div>
 
-              <div className="w-full space-y-7 sm:space-y-8 ripple-shield">
-                <div className="space-y-4 sm:space-y-5">
+              <div className="w-full space-y-8 sm:space-y-10 ripple-shield">
+                <div className="space-y-5 sm:space-y-6">
                   <div className="inline-flex items-center justify-center gap-2 text-xs font-mono font-semibold text-[var(--accent)] uppercase tracking-wider">
                     <IconSparkles className="w-3.5 h-3.5 shrink-0" />
                     <span>{lens.eyebrow}</span>
                   </div>
 
-                  <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-tight leading-[1.06] text-[var(--ink)] text-balance">
+                  <h1 className="font-display text-3xl sm:text-5xl lg:text-[4rem] xl:text-[4.25rem] font-bold tracking-tight leading-[1.05] text-[var(--ink)] text-balance">
                     {lens.headline}
                   </h1>
 
@@ -502,7 +502,7 @@ export default function PortfolioApp() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                   <a
                     href="#builds"
                     onClick={(e) => handleNavClick('builds', e)}
@@ -565,7 +565,7 @@ export default function PortfolioApp() {
             </div>
 
             {/* Clean 4-Metric Proof Strip */}
-            <div className="mt-14 sm:mt-16 pt-8 border-t border-[var(--hairline)] grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center ripple-shield">
+            <div className="mt-12 md:mt-6 pt-7 sm:pt-8 border-t border-[var(--hairline)] grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center ripple-shield">
               {lens.highlights.map((h) => (
                 <div key={h.label} className="space-y-1">
                   <div className="font-display text-xl sm:text-2xl font-bold text-[var(--ink)] tracking-tight">
