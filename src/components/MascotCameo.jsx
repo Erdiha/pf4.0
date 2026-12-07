@@ -456,7 +456,7 @@ function pickStealableLetter() {
   const before = document.createTextNode(raw.slice(0, charIdx))
   const targetSpan = document.createElement('span')
   targetSpan.textContent = ch
-  targetSpan.style.display = 'inline-block'
+  targetSpan.style.display = 'inline'
   const after = document.createTextNode(raw.slice(charIdx + 1))
 
   wrapper.appendChild(before)

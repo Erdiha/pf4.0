@@ -73,6 +73,7 @@ const KONAMI = [
 export default function PortfolioApp() {
   const [darkMode, setDarkMode] = useState(false)
   const [animationsEnabled, setAnimationsEnabled] = useState(true)
+  const [showMotionTip, setShowMotionTip] = useState(false)
   const [workflowIdx, setWorkflowIdx] = useState(0)
   const [activeSection, setActiveSection] = useState('top')
   const [activeCategory, setActiveCategory] = useState('All')
@@ -154,7 +155,52 @@ export default function PortfolioApp() {
     }
   }, [])
 
+  const dismissMotionTip = useCallback(() => {
+    setShowMotionTip(false)
+    try {
+      window.sessionStorage.setItem('erdiha-motion-tip-seen', '1')
+    } catch {}
+  }, [])
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !animationsEnabled) {
+      setShowMotionTip(false)
+      return
+    }
+    if (window.innerWidth < 768) return
+    try {
+      if (window.sessionStorage.getItem('erdiha-motion-tip-seen') === '1') return
+    } catch {}
+
+    let shown = false
+    let hideTimer = null
+
+    const reveal = () => {
+      if (shown) return
+      shown = true
+      setShowMotionTip(true)
+      try {
+        window.sessionStorage.setItem('erdiha-motion-tip-seen', '1')
+      } catch {}
+      hideTimer = setTimeout(() => setShowMotionTip(false), 6500)
+    }
+
+    const fallbackTimer = setTimeout(reveal, 4500)
+    window.addEventListener('erdiha-mascot-summon', reveal)
+    window.addEventListener('erdiha-bg-taunt', reveal)
+    window.addEventListener('erdiha-bg-portal', reveal)
+
+    return () => {
+      clearTimeout(fallbackTimer)
+      if (hideTimer) clearTimeout(hideTimer)
+      window.removeEventListener('erdiha-mascot-summon', reveal)
+      window.removeEventListener('erdiha-bg-taunt', reveal)
+      window.removeEventListener('erdiha-bg-portal', reveal)
+    }
+  }, [animationsEnabled])
+
   const toggleAnimations = useCallback(() => {
+    dismissMotionTip()
     setAnimationsEnabled((prev) => {
       const next = !prev
       try {
@@ -162,7 +208,7 @@ export default function PortfolioApp() {
       } catch {}
       return next
     })
-  }, [])
+  }, [dismissMotionTip])
 
   const toggleDark = useCallback(() => {
     setDarkMode((prev) => {
@@ -424,26 +470,56 @@ export default function PortfolioApp() {
                 <kbd className="text-[10px]">⌘K</kbd>
               </button>
 
-              <button
-                type="button"
-                onClick={toggleAnimations}
-                aria-pressed={!animationsEnabled}
-                aria-label={animationsEnabled ? 'Turn off animations' : 'Turn on animations'}
-                title={animationsEnabled ? 'Turn off animations' : 'Turn on animations'}
-                className={`h-9 px-2.5 rounded-xl border text-[11px] font-mono inline-flex items-center gap-1.5 transition ${
-                  animationsEnabled
-                    ? 'border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-muted)]'
-                    : 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]'
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    animationsEnabled ? 'bg-[var(--emerald)]' : 'bg-[var(--ink-muted)]/50'
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={toggleAnimations}
+                  aria-pressed={!animationsEnabled}
+                  aria-label={animationsEnabled ? 'Turn off animations' : 'Turn on animations'}
+                  title={animationsEnabled ? 'Turn off animations' : 'Turn on animations'}
+                  className={`h-9 px-2.5 rounded-xl border text-[11px] font-mono inline-flex items-center gap-1.5 transition ${
+                    animationsEnabled
+                      ? 'border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-muted)]'
+                      : 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]'
                   }`}
-                />
-                <span className="hidden sm:inline">{animationsEnabled ? 'Motion' : 'Static'}</span>
-                <span className="sm:hidden">{animationsEnabled ? 'FX' : 'Off'}</span>
-              </button>
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      animationsEnabled ? 'bg-[var(--emerald)]' : 'bg-[var(--ink-muted)]/50'
+                    }`}
+                  />
+                  <span className="hidden sm:inline">{animationsEnabled ? 'Motion' : 'Static'}</span>
+                  <span className="sm:hidden">{animationsEnabled ? 'FX' : 'Off'}</span>
+                </button>
+
+                <AnimatePresence>
+                  {showMotionTip && animationsEnabled && (
+                    <motion.div
+                      role="status"
+                      initial={{ opacity: 0, y: -6, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.96 }}
+                      transition={{ duration: 0.22, ease: 'easeOut' }}
+                      className="hidden md:flex items-center gap-2 absolute top-full left-1/2 -translate-x-1/2 mt-2.5 z-50 whitespace-nowrap rounded-xl border border-[var(--accent)]/45 bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] shadow-lg"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rotate-45 border-l border-t border-[var(--accent)]/45 bg-[var(--surface)]"
+                      />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shrink-0" />
+                      <span>You can turn off animations here</span>
+                      <button
+                        type="button"
+                        onClick={dismissMotionTip}
+                        aria-label="Dismiss hint"
+                        className="ml-0.5 text-[var(--ink-muted)] hover:text-[var(--ink)] leading-none text-sm transition"
+                      >
+                        ×
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
               <button
                 type="button"
