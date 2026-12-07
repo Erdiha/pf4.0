@@ -734,7 +734,7 @@ export default function MascotCameo({ enabled = true }) {
     let pausedForCrumble = false
     let summonedByClick = false
     let wasInterruptedByClick = false
-    let firstDeckSeeded = false
+    let deckCount = 0
     let behaviorDeck = []
     let lastKind = ''
     let activeHeist = null
@@ -805,9 +805,8 @@ export default function MascotCameo({ enabled = true }) {
     }
 
     const refillDeck = (hasContainers) => {
+      deckCount += 1
       const all = [
-        'bg-rip-taunt',
-        'bg-rip-escapade',
         'letter-heist',
         'bond-rappel',
         'corner-peek',
@@ -818,6 +817,10 @@ export default function MascotCameo({ enabled = true }) {
       if (hasContainers) {
         all.push('card-pullup', 'card-side')
       }
+      // Keep background-rip cameos rare (~1 every 2 full cycles) instead of every cycle
+      if (deckCount % 2 === 0 || (deckCount === 1 && Math.random() < 0.35)) {
+        all.push(Math.random() > 0.5 ? 'bg-rip-taunt' : 'bg-rip-escapade')
+      }
       // Fisher-Yates shuffle
       for (let i = all.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1))
@@ -825,13 +828,12 @@ export default function MascotCameo({ enabled = true }) {
         all[i] = all[j]
         all[j] = tmp
       }
-      // On initial load, surface the background-rip routines early so they don't hide behind 8 other cameos
-      if (!firstDeckSeeded) {
-        firstDeckSeeded = true
-        const rips = Math.random() > 0.5 ? ['bg-rip-taunt', 'bg-rip-escapade'] : ['bg-rip-escapade', 'bg-rip-taunt']
-        const rest = all.filter((k) => k !== 'bg-rip-taunt' && k !== 'bg-rip-escapade')
-        behaviorDeck = [rips[0], rest[0], rips[1], ...rest.slice(1)]
-        return
+      // Never open the very first cameo on page load with a background rip
+      if (deckCount === 1 && (all[0] === 'bg-rip-taunt' || all[0] === 'bg-rip-escapade')) {
+        const swapIdx = 2 + Math.floor(Math.random() * Math.max(1, all.length - 2))
+        const tmp = all[0]
+        all[0] = all[swapIdx]
+        all[swapIdx] = tmp
       }
       // Guarantee the first item of the new deck is never the same as the last played routine
       if (all.length > 1 && all[0] === lastKind) {
